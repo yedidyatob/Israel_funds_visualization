@@ -1,7 +1,7 @@
 import type { BookData, Holding } from "@/lib/portfolio/types";
 
 /**
- * Tel Aviv funds are quoted in agorot. A quote of 373.57 is 3.7357 shekels.
+ * Tel Aviv funds are quoted in agorot. A quote of 123.45 is 1.2345 shekels.
  * Prices already under 50 are shekels and must not be divided again.
  */
 const AGOROT_FLOOR = 50;

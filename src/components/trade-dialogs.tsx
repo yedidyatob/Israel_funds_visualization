@@ -123,7 +123,7 @@ export function BuyDialog({
                     if (isNumber) setCurrency("ILS");
                     else if (wasNumber) setCurrency("USD");
                   }}
-                  placeholder="VT or 5135926"
+                  placeholder="VT or 1234567"
                   autoCapitalize="characters"
                 />
               </Field>
