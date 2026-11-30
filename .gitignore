@@ -6,6 +6,7 @@ dist/
 .grok/
 .env
 .env.*
+!.env.example
 *.log
 attachments/
 artifacts/
