@@ -10,18 +10,18 @@ Live app: https://turbo-winter-zephyr-delta.grok.me
 
 ```bash
 npm install
-npm run dev:local
+npm run dev
 ```
 
-Open http://localhost:8080. `dev:local` turns the sign-in layer off, so there is no login and no database to set up. Your portfolio data is stored in your browser (localStorage) and is not sent anywhere. Import and export backups from inside the app.
+Open http://localhost:8080. Sign-in is off by default, so there is no login and no database to set up. Your portfolio data is stored in your browser (localStorage) and is not sent anywhere. Import and export backups from inside the app.
 
 ## Sign-in (optional)
 
-The template ships with a sign-in layer (Better Auth) that signs in through Grok's login broker (Google or X). That broker only works for apps hosted on Grok, so outside Grok keep auth off (`VITE_AUTH_ENABLED=false`, which `npm run dev:local` sets). If you deploy it somewhere public, protect it another way (for example hosting behind a VPN or basic auth), or replace the sign-in with your own provider. See `.env.example`.
+The template ships with a sign-in layer (Better Auth) that signs in through Grok's login broker (Google or X). That broker only works for apps hosted on Grok, so it is off by default, matching the live app. To turn it on (only useful on Grok hosting) set `VITE_AUTH_ENABLED=true`. If you deploy it somewhere public, protect it another way (for example hosting behind a VPN or basic auth), or replace the sign-in with your own provider. See `.env.example`.
 
 ## Deploy
 
-`vercel.json` is included. With auth off, set `VITE_AUTH_ENABLED=false` in the host's environment variables. Do not set `DATABASE_URL` while auth is off, since the app then rejects every request on purpose. The app does not need a database for portfolio data.
+`vercel.json` is included. Auth is off by default, so no auth variables are needed. Do not set `DATABASE_URL` while auth is off, since the app then rejects every request on purpose. The app does not need a database for portfolio data.
 
 ## Scripts
 
