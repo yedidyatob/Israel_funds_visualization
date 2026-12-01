@@ -4,6 +4,7 @@ import { round } from "@/lib/format";
 import { applyAgorotScale, isIsraeliEtf, shekelQuote } from "@/lib/portfolio/agorot";
 import { openShares } from "@/lib/portfolio/calc";
 import { normalizeSeries, type FxUpdate } from "@/lib/portfolio/fx";
+import { mergeYahooDividends } from "@/lib/portfolio/dividends";
 import { cloneSeed } from "@/lib/portfolio/seed";
 import type {
   BenefitAccount,
@@ -167,27 +168,7 @@ export const useBook = create<Store>()(
       removeDividend: (dividendId) =>
         set((state) => ({ dividends: state.dividends.filter((row) => row.id !== dividendId) })),
       replaceYahooDividends: (holdingId, rows) =>
-        set((state) => ({
-          dividends: [
-            ...state.dividends.filter(
-              (row) =>
-                !(
-                  row.holdingId === holdingId &&
-                  row.source === "yahoo" &&
-                  rows.some((next) => next.exDate === row.exDate)
-                ),
-            ),
-            ...rows.filter(
-              (row) =>
-                !state.dividends.some(
-                  (existing) =>
-                    existing.holdingId === holdingId &&
-                    existing.exDate === row.exDate &&
-                    existing.source === "manual",
-                ),
-            ),
-          ],
-        })),
+        set((state) => ({ dividends: mergeYahooDividends(state.dividends, holdingId, rows) })),
       removeHolding: (holdingId) =>
         set((state) => ({
           holdings: state.holdings.filter((row) => row.id !== holdingId),

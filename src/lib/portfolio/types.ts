@@ -53,6 +53,8 @@ export type Dividend = {
   tax: number;
   reinvested: boolean;
   source: "manual" | "yahoo";
+  /** Ex-date this row was imported with. Kept after an edit so a refresh cannot re-create it. */
+  importKey?: string;
 };
 
 export type RateKind = "fixed" | "prime" | "cpi" | "adjusted";

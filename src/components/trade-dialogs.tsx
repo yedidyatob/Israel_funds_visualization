@@ -399,6 +399,7 @@ export function DividendDialog({
       reinvested,
       // An edited row is yours now, so the next price refresh keeps it instead of re-importing it.
       source: "manual" as const,
+      importKey: existing?.importKey ?? (existing?.source === "yahoo" ? existing.exDate : undefined),
     };
     if (existing) updateDividend(existing.id, row);
     else addDividend({ id: crypto.randomUUID(), ...row });
