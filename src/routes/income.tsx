@@ -87,30 +87,32 @@ function IncomePage() {
             </Button>
           </div>
           <CurrencyTotals
-            rows={dividends.map((row) => ({ currency: row.currency, amount: row.perShare * row.shares - row.tax }))}
+            rows={dividends.map((row) => ({ currency: row.currency, amount: row.perShare * row.shares }))}
           />
           <ul className="mt-2 divide-y divide-line border-y border-line">
             {dividends.map((dividend) => {
               const holding = book.holdings.find((row) => row.id === dividend.holdingId);
-              const net = dividend.perShare * dividend.shares - dividend.tax;
+              const gross = dividend.perShare * dividend.shares;
+              const net = gross - dividend.tax;
               const when = dividend.payDate || dividend.exDate;
-              const netDisplay = convertAmount(net, dividend.currency, display, when, fx);
+              const netDisplay = convertAmount(gross, dividend.currency, display, when, fx);
               return (
                 <li key={dividend.id} className="flex items-baseline justify-between gap-3 py-3 text-sm">
                   <span className="min-w-0">
                     <span className="block font-medium">{holding?.symbol ?? "Unknown"}</span>
                     <span className="text-muted">
                       {formatDate(dividend.exDate)} · {formatShares(dividend.shares)} shares
-                      {dividend.tax ? ` · tax ${formatMoney(dividend.tax, dividend.currency, 2)}` : ""}
                     </span>
-                    {dividend.source === "yahoo" && dividend.tax === 0 && (
-                      <span className="block text-loss">No withholding recorded</span>
+                    {dividend.tax > 0 && (
+                      <span className="block text-muted">
+                        Tax withheld {formatMoney(dividend.tax, dividend.currency, 2)} · Net received {formatMoney(net, dividend.currency, 2)}
+                      </span>
                     )}
                   </span>
                   <span className="text-right">
                     <span className="block tabular-nums">{formatMoney(netDisplay, display, 2)}</span>
                     {dividend.currency !== display && (
-                      <span className="block text-xs tabular-nums text-muted">{formatMoney(net, dividend.currency, 2)}</span>
+                      <span className="block text-xs tabular-nums text-muted">{formatMoney(gross, dividend.currency, 2)}</span>
                     )}
                     <button
                       type="button"

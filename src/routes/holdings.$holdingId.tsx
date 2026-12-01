@@ -190,25 +190,24 @@ function HoldingPage() {
           .slice()
           .sort((a, b) => (a.exDate < b.exDate ? 1 : -1))
           .map((dividend) => {
-            const net = dividend.perShare * dividend.shares - dividend.tax;
+            const gross = dividend.perShare * dividend.shares;
+            const net = gross - dividend.tax;
             return (
               <li key={dividend.id} className="flex items-baseline justify-between gap-3 py-3 text-sm">
                 <span>
                   <span className="block text-ink">{formatDate(dividend.exDate)}</span>
                   <span className="text-muted">
                     {formatShares(dividend.shares)} × {formatPrice(dividend.perShare, dividend.currency)}
-                    {dividend.reinvested ? " · reinvested" : ""}
                     {dividend.source === "yahoo" ? " · market" : ""}
                   </span>
-                  {dividend.source === "yahoo" && dividend.tax === 0 && (
-                    <span className="block text-loss">No withholding recorded</span>
-                  )}
                   {dividend.tax > 0 && (
-                    <span className="block text-muted">Tax withheld {formatMoney(dividend.tax, dividend.currency, 2)}</span>
+                    <span className="block text-muted">
+                      Tax withheld {formatMoney(dividend.tax, dividend.currency, 2)} · Net received {formatMoney(net, dividend.currency, 2)}
+                    </span>
                   )}
                 </span>
                 <span className="text-right">
-                  <span className="block tabular-nums">{formatMoney(net, dividend.currency, 2)}</span>
+                  <span className="block tabular-nums">{formatMoney(gross, dividend.currency, 2)}</span>
                   <span className="flex justify-end gap-4">
                     <button
                       type="button"

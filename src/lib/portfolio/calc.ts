@@ -320,9 +320,9 @@ export function summarize(book: BookData, asOf = todayISO()): Summary {
   let dividends = 0;
   let dividends12m = 0;
   for (const dividend of book.dividends) {
-    const net = dividend.perShare * dividend.shares - dividend.tax;
+    const gross = dividend.perShare * dividend.shares;
     const when = dividend.payDate || dividend.exDate;
-    const converted = convertAmount(net, dividend.currency, display, when, fx);
+    const converted = convertAmount(gross, dividend.currency, display, when, fx);
     dividends += converted;
     if (dividend.exDate >= yearAgo) dividends12m += converted;
   }

@@ -114,7 +114,6 @@ async function syncDividends(holdings: Holding[]) {
             shares,
             currency: holding.currency,
             tax: 0,
-            reinvested: false,
             source: "yahoo" as const,
           },
         ];

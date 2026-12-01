@@ -341,7 +341,6 @@ export function DividendDialog({
   const [perShare, setPerShare] = useState("");
   const [shares, setShares] = useState("");
   const [tax, setTax] = useState("");
-  const [reinvested, setReinvested] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const holding = holdings.find((row) => row.id === selected);
 
@@ -354,7 +353,6 @@ export function DividendDialog({
       setPerShare(String(existing.perShare));
       setShares(String(existing.shares));
       setTax(existing.tax ? String(existing.tax) : "");
-      setReinvested(existing.reinvested);
       setError(null);
       return;
     }
@@ -365,7 +363,6 @@ export function DividendDialog({
     setPayDate(today);
     setPerShare("");
     setTax("");
-    setReinvested(false);
     setError(null);
     const book = useBook.getState();
     setShares(id ? String(eligibleShares(book.lots, book.sales, id, today)) : "");
@@ -396,7 +393,6 @@ export function DividendDialog({
       shares: shareCount,
       currency: holding.currency,
       tax: taxValue,
-      reinvested,
       // An edited row is yours now, so the next price refresh keeps it instead of re-importing it.
       source: "manual" as const,
       importKey: existing?.importKey ?? (existing?.source === "yahoo" ? existing.exDate : undefined),
@@ -409,7 +405,7 @@ export function DividendDialog({
   const gross = (parseNum(perShare) ?? 0) * (parseNum(shares) ?? 0);
 
   return (
-    <Sheet open={open} onOpenChange={(next) => !next && onClose()} title={existing ? "Edit dividend" : "Dividend"} description="Gross distribution for the shares you held on the ex-date. Enter the tax actually withheld, or leave it empty for none.">
+    <Sheet open={open} onOpenChange={(next) => !next && onClose()} title={existing ? "Edit dividend" : "Dividend"} description="Gross distribution for the shares you held on the ex-date. Totals show the gross amount. Tax withheld is optional and only shown as a memo with the net received.">
       <form className="flex flex-col gap-3" onSubmit={submit}>
         <Field label="Line">
           <SelectInput
@@ -450,16 +446,12 @@ export function DividendDialog({
             <TextInput inputMode="decimal" value={shares} onChange={(event) => setShares(event.target.value)} />
           </Field>
         </div>
-        <Field label="Tax withheld">
+        <Field label="Tax withheld (optional)">
           <TextInput inputMode="decimal" value={tax} onChange={(event) => setTax(event.target.value)} placeholder="0" />
         </Field>
         <Button variant="surface" onClick={() => setTax(gross ? String(Math.round(gross * 0.25 * 100) / 100) : "")}>
           Use 25% withholding
         </Button>
-        <label className="flex h-11 items-center gap-2 text-sm text-ink">
-          <input type="checkbox" checked={reinvested} onChange={(event) => setReinvested(event.target.checked)} />
-          Reinvested (still counts as income)
-        </label>
         {error && <p className="text-sm text-loss">{error}</p>}
         <Button type="submit">{existing ? "Save changes" : "Save dividend"}</Button>
       </form>

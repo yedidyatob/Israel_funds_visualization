@@ -12,7 +12,6 @@ const imported = (id: string, exDate: string): Dividend => ({
   shares: 10,
   currency: "USD",
   tax: 0,
-  reinvested: false,
   source: "yahoo",
 });
 const feed = () => [imported("n1", "2026-03-20"), imported("n2", "2026-06-18")];
@@ -53,5 +52,27 @@ describe("dividend import after edits", () => {
     const other = { ...imported("o1", "2026-03-20"), holdingId: "h2" };
     const rows = mergeYahooDividends([other], "h1", feed());
     assert.equal(rows.length, 3);
+  });
+});
+
+describe("dividend totals are gross", () => {
+  it("counts gross in the 12m total whatever tax is recorded", async () => {
+    const { summarize } = await import("./calc.ts");
+    const mk = (tax: number) => ({
+      holdings: [],
+      lots: [],
+      sales: [],
+      dividends: [
+        { id: "d", holdingId: "h", exDate: "2026-10-01", payDate: "", perShare: 2, shares: 50, currency: "ILS" as const, tax, source: "manual" as const },
+      ],
+      deposits: [],
+      benefits: [],
+      settings: {
+        bookName: "t", displayCurrency: "ILS" as const, primeRate: 6, usdIls: 4, eurIls: 4, gbpIls: 4,
+        fxUsd: [], fxEur: [], fxGbp: [], fxAsOf: null, agorotScaled: true,
+      },
+    });
+    assert.equal(summarize(mk(0) as never, "2026-12-01").dividends12m, 100);
+    assert.equal(summarize(mk(25) as never, "2026-12-01").dividends12m, 100);
   });
 });
