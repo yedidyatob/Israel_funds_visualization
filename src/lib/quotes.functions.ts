@@ -25,6 +25,7 @@ export type QuoteResponse = {
   name: string | null;
   exchange?: Exchange;
   currency?: Currency;
+  quoteSymbol?: string;
   error?: string;
 };
 
@@ -107,10 +108,16 @@ async function yahooChart(symbol: string, range: string, events = false): Promis
   let currency = (result.meta?.currency || "").toUpperCase();
   let price = last.price;
   let priorPrice = prior?.price ?? null;
+  const quoted = result.meta?.currency || "";
   if (currency === "ILA") {
     price /= 100;
     if (priorPrice != null) priorPrice /= 100;
     currency = "ILS";
+  }
+  if (quoted === "GBp" || quoted.toUpperCase() === "GBX") {
+    price /= 100;
+    if (priorPrice != null) priorPrice /= 100;
+    currency = "GBP";
   }
   return {
     price: roundQuote(price),
@@ -149,11 +156,12 @@ async function bankOfIsraelRates() {
   const historyUrl = (series: string) =>
     `https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/EXR/1.0/${series}?startperiod=2000-01-01&format=csv`;
   const headers = { "user-agent": UA, accept: "application/json" };
-  const [spotRes, interestRes, usdRes, eurRes] = await Promise.all([
+  const [spotRes, interestRes, usdRes, eurRes, gbpRes] = await Promise.all([
     fetch(spotUrl, { headers, signal: AbortSignal.timeout(12_000) }).catch(() => null),
     fetch(interestUrl, { headers, signal: AbortSignal.timeout(12_000) }).catch(() => null),
     fetch(historyUrl("RER_USD_ILS"), { headers: { ...headers, accept: "text/csv" }, signal: AbortSignal.timeout(20_000) }).catch(() => null),
     fetch(historyUrl("RER_EUR_ILS"), { headers: { ...headers, accept: "text/csv" }, signal: AbortSignal.timeout(20_000) }).catch(() => null),
+    fetch(historyUrl("RER_GBP_ILS"), { headers: { ...headers, accept: "text/csv" }, signal: AbortSignal.timeout(20_000) }).catch(() => null),
   ]);
   const spot = spotRes?.ok
     ? ((await spotRes.json()) as {
@@ -165,6 +173,7 @@ async function bankOfIsraelRates() {
     : null;
   const usd = spot?.exchangeRates?.find((row) => row.key === "USD") ?? null;
   const eur = spot?.exchangeRates?.find((row) => row.key === "EUR") ?? null;
+  const gbp = spot?.exchangeRates?.find((row) => row.key === "GBP") ?? null;
   const updated = usd?.lastUpdate ? new Date(usd.lastUpdate) : null;
   const asOf =
     updated && !Number.isNaN(updated.getTime())
@@ -172,15 +181,18 @@ async function bankOfIsraelRates() {
       : dayInZone("Asia/Jerusalem", new Date());
   const usdHistory = withSpot(usdRes?.ok ? parseBoiCsv(await usdRes.text()) : [], asOf, usd?.currentExchangeRate);
   const eurHistory = withSpot(eurRes?.ok ? parseBoiCsv(await eurRes.text()) : [], asOf, eur?.currentExchangeRate);
+  const gbpHistory = withSpot(gbpRes?.ok ? parseBoiCsv(await gbpRes.text()) : [], asOf, gbp?.currentExchangeRate);
   const boi = interest?.currentInterest;
   const prime = boi != null && Number.isFinite(boi) ? Math.round((boi + 1.5) * 100) / 100 : null;
   return {
     usdIls: usd?.currentExchangeRate ?? null,
     eurIls: eur?.currentExchangeRate ?? null,
+    gbpIls: gbp?.currentExchangeRate ?? null,
     primeRate: prime,
     asOf,
     usdHistory,
     eurHistory,
+    gbpHistory,
   };
 }
 
@@ -232,8 +244,38 @@ function currencyMatches(holding: Currency, quote: string) {
   if (quote === "ILS") return holding === "ILS";
   if (quote === "USD") return holding === "USD";
   if (quote === "EUR") return holding === "EUR";
-  if (quote === "GBP" || quote === "GBp") return false;
+  if (quote === "GBP") return holding === "GBP";
   return true;
+}
+
+const EURO_SUFFIXES = ["DE", "PA", "AS", "MI", "MC", "BR", "IR", "VI", "LS", "HE"];
+
+function yahooHit(base: QuoteResponse, bar: YahooBar, extra: Partial<QuoteResponse> = {}): QuoteResponse {
+  return {
+    ...base,
+    ok: true,
+    price: bar.price,
+    prior: bar.prior,
+    asOf: bar.asOf,
+    source: "yahoo",
+    name: bar.name,
+    ...extra,
+  };
+}
+
+async function euroListing(symbol: string): Promise<{ bar: YahooBar; quoteSymbol: string } | null> {
+  const found = await Promise.all(
+    EURO_SUFFIXES.map(async (suffix) => {
+      const quoteSymbol = `${symbol}.${suffix}`;
+      try {
+        const bar = await yahooChart(quoteSymbol, "15d");
+        return bar?.currency === "EUR" ? { bar, quoteSymbol } : null;
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return found.find((row) => row != null) ?? null;
 }
 
 async function quoteOne(item: QuoteRequest): Promise<QuoteResponse> {
@@ -247,29 +289,37 @@ async function quoteOne(item: QuoteRequest): Promise<QuoteResponse> {
     name: null as string | null,
   };
   const symbol = yahooSymbol(item);
+  const explicitVenue = Boolean(item.quoteSymbol.trim() || item.symbol.includes("."));
   if (symbol && !/^\d+$/.test(symbol)) {
     try {
       const bar = await yahooChart(symbol, "15d");
-      if (bar && currencyMatches(item.currency, bar.currency)) {
-        return {
-          ...base,
-          ok: true,
-          price: bar.price,
-          prior: bar.prior,
-          asOf: bar.asOf,
-          source: "yahoo",
-          name: bar.name,
-        };
-      }
-      if (bar && !currencyMatches(item.currency, bar.currency)) {
+      if (bar && currencyMatches(item.currency, bar.currency)) return yahooHit(base, bar);
+      if (bar && explicitVenue && !currencyMatches(item.currency, bar.currency)) {
         return { ...base, error: `Quote came back in ${bar.currency}, not ${item.currency}.` };
       }
     } catch {
-      /* fall through to Tel Aviv */
+      /* try another venue */
     }
   }
   const bare = item.symbol.trim();
-  if (bare && !bare.includes(".") && !/^\d+$/.test(bare) && item.exchange !== "TASE") {
+  const letter = Boolean(bare) && !bare.includes(".") && !/^\d+$/.test(bare);
+  if (letter && item.currency === "EUR") {
+    const hit = await euroListing(bare);
+    if (hit) {
+      return yahooHit(base, hit.bar, { exchange: "OTHER", currency: "EUR", quoteSymbol: hit.quoteSymbol });
+    }
+  }
+  if (letter && item.currency === "GBP" && item.exchange !== "LSE") {
+    try {
+      const bar = await yahooChart(`${bare}.L`, "15d");
+      if (bar && bar.currency === "GBP") {
+        return yahooHit(base, bar, { exchange: "LSE", currency: "GBP", quoteSymbol: `${bare}.L` });
+      }
+    } catch {
+      /* no London listing */
+    }
+  }
+  if (letter && item.currency !== "EUR" && item.currency !== "GBP" && item.exchange !== "TASE") {
     try {
       const bar = await yahooChart(`${bare}.TA`, "15d");
       if (bar && bar.currency === "ILS") {
@@ -287,6 +337,14 @@ async function quoteOne(item: QuoteRequest): Promise<QuoteResponse> {
       }
     } catch {
       /* no Tel Aviv listing under that symbol */
+    }
+    try {
+      const bar = await yahooChart(`${bare}.L`, "15d");
+      if (bar && (bar.currency === "USD" || bar.currency === "GBP" || bar.currency === "EUR")) {
+        return yahooHit(base, bar, { exchange: "LSE", currency: bar.currency, quoteSymbol: `${bare}.L` });
+      }
+    } catch {
+      /* no London listing */
     }
   }
   if (/^\d+$/.test(item.symbol.trim()) && (item.exchange === "TASE" || !symbol)) {
@@ -356,10 +414,12 @@ export const refreshQuotes = createServerFn({ method: "POST" })
       fx: fx ?? {
         usdIls: null,
         eurIls: null,
+        gbpIls: null,
         primeRate: null,
         asOf: dayInZone("Asia/Jerusalem", new Date()),
         usdHistory: [],
         eurHistory: [],
+        gbpHistory: [],
       },
     };
   });
@@ -390,18 +450,20 @@ export const fetchDividends = createServerFn({ method: "POST" })
     const body = (await response.json()) as {
       chart?: {
         result?: Array<{
-          meta?: { exchangeTimezoneName?: string };
+          meta?: { exchangeTimezoneName?: string; currency?: string };
           events?: { dividends?: Record<string, { amount?: number; date?: number }> };
         } | null>;
       };
     };
     const result = body.chart?.result?.[0];
     const zone = result?.meta?.exchangeTimezoneName || "America/New_York";
+    const quoted = result?.meta?.currency || "";
+    const pence = quoted === "GBp" || quoted.toUpperCase() === "GBX";
     const events = Object.values(result?.events?.dividends ?? {})
       .filter((row) => row.date && row.amount)
       .map((row) => ({
         exDate: dayInZone(zone, new Date((row.date as number) * 1000)),
-        perShare: row.amount as number,
+        perShare: pence ? (row.amount as number) / 100 : (row.amount as number),
       }))
       .sort((a, b) => (a.exDate < b.exDate ? 1 : -1));
     return { events };

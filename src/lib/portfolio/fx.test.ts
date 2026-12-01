@@ -12,12 +12,14 @@ import {
 const fx: FxTable = {
   spotUsd: 3.7,
   spotEur: 4,
+  spotGbp: 4.8,
   usd: [
     ["2020-01-02", 3.5],
     ["2024-01-15", 3.2],
     ["2024-06-03", 3.7],
   ],
   eur: [["2020-01-02", 4.2]],
+  gbp: [["2020-01-02", 4.6]],
 };
 
 describe("exchange rate on the trade date", () => {
@@ -57,7 +59,7 @@ describe("exchange rate on the trade date", () => {
   });
 
   it("falls back to today's rate when no history is saved", () => {
-    const bare: FxTable = { spotUsd: 3.7, spotEur: 4, usd: [], eur: [] };
+    const bare: FxTable = { spotUsd: 3.7, spotEur: 4, spotGbp: 4.8, usd: [], eur: [], gbp: [] };
     assert.equal(economicGain(100, 110, "USD", "ILS", "2020-01-02", "spot", bare), 37);
     assert.equal(foreignGainsUseSpot(["USD"], "ILS", bare), true);
     assert.equal(foreignGainsUseSpot(["USD"], "USD", bare), false);

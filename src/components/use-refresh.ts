@@ -46,6 +46,7 @@ async function refreshTargets(targets: Holding[], announce: boolean) {
       patch.exchange = quote.exchange;
       patch.currency = quote.currency;
     }
+    if (quote.quoteSymbol) patch.quoteSymbol = quote.quoteSymbol;
     if (quote.name && (holding.name === holding.symbol || holding.name.trim() === "")) {
       patch.name = quote.name;
       patch.assetClass = assetOf(holding.symbol, quote.name);

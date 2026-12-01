@@ -1,7 +1,7 @@
-/** Daily shekels per 1 USD or EUR, oldest first: [YYYY-MM-DD, rate]. */
+/** Daily shekels per 1 foreign unit, oldest first: [YYYY-MM-DD, rate]. */
 export type FxSeries = Array<[string, number]>;
 
-export type Currency = "ILS" | "USD" | "EUR";
+export type Currency = "ILS" | "USD" | "EUR" | "GBP";
 
 export type Exchange = "TASE" | "NYSE" | "NASDAQ" | "ARCA" | "LSE" | "OTHER";
 
@@ -115,10 +115,13 @@ export type Settings = {
   primeRate: number;
   usdIls: number;
   eurIls: number;
+  gbpIls: number;
   /** Shekels per dollar on past dates, from the Bank of Israel. */
   fxUsd: FxSeries;
   /** Shekels per euro on past dates, from the Bank of Israel. */
   fxEur: FxSeries;
+  /** Shekels per pound on past dates, from the Bank of Israel. */
+  fxGbp: FxSeries;
   fxAsOf: string | null;
   /** Israeli ETF lots already converted from agorot to shekels. */
   agorotScaled: boolean;

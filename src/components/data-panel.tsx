@@ -44,7 +44,7 @@ export function DataPanel() {
   return (
     <section className="mt-10 border-t border-line pt-6">
       <h2 className="font-display text-2xl">Rates and backup</h2>
-      <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+      <dl className="mt-4 grid grid-cols-2 gap-3">
         <div>
           <dt className="text-xs text-muted">Prime</dt>
           <dd className="text-lg tabular-nums">{settings.primeRate.toFixed(2)}%</dd>
@@ -58,6 +58,11 @@ export function DataPanel() {
         <div>
           <dt className="text-xs text-muted">Euro</dt>
           <dd className="text-lg tabular-nums">{settings.eurIls.toFixed(4)}</dd>
+          <dd className="text-xs text-muted">shekels, representative rate</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted">Pound</dt>
+          <dd className="text-lg tabular-nums">{settings.gbpIls.toFixed(4)}</dd>
           <dd className="text-xs text-muted">shekels, representative rate</dd>
         </div>
       </dl>

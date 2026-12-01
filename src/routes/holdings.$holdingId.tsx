@@ -16,6 +16,7 @@ import { bookInShekels } from "@/lib/portfolio/agorot";
 import { holdingStats, lotOpenCost, lotRealizedEconomic, lotUnrealized, lotUnrealizedEconomic, openShares } from "@/lib/portfolio/calc";
 import { convertAmount, fxFromSettings, rateCaption, type FxTable } from "@/lib/portfolio/fx";
 import { useBook } from "@/lib/portfolio/store";
+import type { Currency } from "@/lib/portfolio/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/holdings/$holdingId")({
@@ -242,8 +243,8 @@ function SlotList({
   onRemoveSale,
 }: {
   lots: ReturnType<typeof useBook.getState>["lots"];
-  currency: "ILS" | "USD" | "EUR";
-  display: "ILS" | "USD" | "EUR";
+  currency: Currency;
+  display: Currency;
   fx: FxTable;
   price: number | null;
   sales: ReturnType<typeof useBook.getState>["sales"];

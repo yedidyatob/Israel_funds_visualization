@@ -3,17 +3,21 @@ import type { Currency, FxSeries, Settings } from "@/lib/portfolio/types";
 export type FxTable = {
   spotUsd: number;
   spotEur: number;
+  spotGbp: number;
   usd: FxSeries;
   eur: FxSeries;
+  gbp: FxSeries;
 };
 
 export type FxUpdate = {
   usdIls?: number | null;
   eurIls?: number | null;
+  gbpIls?: number | null;
   primeRate?: number | null;
   asOf: string;
   usdHistory?: FxSeries;
   eurHistory?: FxSeries;
+  gbpHistory?: FxSeries;
 };
 
 export function normalizeSeries(rows: unknown): FxSeries {
@@ -58,8 +62,10 @@ export function fxFromSettings(settings: Settings): FxTable {
   return {
     spotUsd: settings.usdIls > 0 ? settings.usdIls : 1,
     spotEur: settings.eurIls > 0 ? settings.eurIls : 1,
+    spotGbp: settings.gbpIls > 0 ? settings.gbpIls : 1,
     usd: asSeries(settings.fxUsd),
     eur: asSeries(settings.fxEur),
+    gbp: asSeries(settings.fxGbp),
   };
 }
 
@@ -82,13 +88,19 @@ export function rateOnOrBefore(series: FxSeries, date: string): number | null {
   return series[ans][1];
 }
 
+function fxSlot(currency: Currency, fx: FxTable): { spot: number; series: FxSeries } | null {
+  if (currency === "USD") return { spot: fx.spotUsd, series: fx.usd };
+  if (currency === "EUR") return { spot: fx.spotEur, series: fx.eur };
+  if (currency === "GBP") return { spot: fx.spotGbp, series: fx.gbp };
+  return null;
+}
+
 function ilsPer(currency: Currency, when: "spot" | string, fx: FxTable): number {
   if (currency === "ILS") return 1;
-  const spot = currency === "USD" ? fx.spotUsd : fx.spotEur;
-  const fallback = spot > 0 ? spot : 1;
-  if (when === "spot") return fallback;
-  const series = currency === "USD" ? fx.usd : fx.eur;
-  return rateOnOrBefore(series, when) ?? fallback;
+  const slot = fxSlot(currency, fx);
+  const spot = slot && slot.spot > 0 ? slot.spot : 1;
+  if (when === "spot" || !slot) return spot;
+  return rateOnOrBefore(slot.series, when) ?? spot;
 }
 
 /** Convert an amount using one moment: "spot" for today, or a trade date. */
@@ -127,8 +139,10 @@ export function economicGain(
 export function foreignGainsUseSpot(currencies: Iterable<Currency>, display: Currency, fx: FxTable): boolean {
   const involved = new Set<Currency>([display, ...currencies]);
   if (involved.size < 2) return false;
-  if (involved.has("USD") && fx.usd.length === 0) return true;
-  if (involved.has("EUR") && fx.eur.length === 0) return true;
+  for (const currency of involved) {
+    const slot = fxSlot(currency, fx);
+    if (slot && slot.series.length === 0) return true;
+  }
   return false;
 }
 
@@ -143,16 +157,15 @@ export function rateCaption(
   if (native === display) return null;
   const foreign: Currency | null =
     native !== "ILS" && display === "ILS" ? native : display !== "ILS" && native === "ILS" ? display : null;
-  if (foreign === "USD" || foreign === "EUR") {
-    const series = foreign === "USD" ? fx.usd : fx.eur;
-    if (!series.length) return null;
+  const mark = foreign === "USD" ? "$" : foreign === "EUR" ? "€" : foreign === "GBP" ? "£" : null;
+  if (foreign && mark) {
+    const slot = fxSlot(foreign, fx);
+    if (!slot?.series.length) return null;
     const then = convertAmount(1, foreign, "ILS", costDate, fx);
     const now = convertAmount(1, foreign, "ILS", valueWhen, fx);
-    const sym = foreign === "USD" ? "$" : "€";
-    return `₪${then.toFixed(3)}/${sym} then, ₪${now.toFixed(3)} now`;
+    return `₪${then.toFixed(3)}/${mark} then, ₪${now.toFixed(3)} now`;
   }
-  if ((native === "USD" && fx.usd.length === 0) || (native === "EUR" && fx.eur.length === 0)) return null;
-  if ((display === "USD" && fx.usd.length === 0) || (display === "EUR" && fx.eur.length === 0)) return null;
+  if (fxSlot(native, fx)?.series.length === 0 || fxSlot(display, fx)?.series.length === 0) return null;
   const then = convertAmount(1, native, display, costDate, fx);
   const now = convertAmount(1, native, display, valueWhen, fx);
   return `${then.toFixed(4)} then, ${now.toFixed(4)} now`;

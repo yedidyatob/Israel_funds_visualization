@@ -4,7 +4,7 @@ import { parseNum, todayISO } from "@/lib/format";
 import { useBook } from "@/lib/portfolio/store";
 import type { BenefitKind, Compounding, Currency, Deposit, RateKind } from "@/lib/portfolio/types";
 
-const currencies: Currency[] = ["ILS", "USD", "EUR"];
+const currencies: Currency[] = ["ILS", "USD", "EUR", "GBP"];
 
 const emptyDeposit = () => ({
   bank: "",

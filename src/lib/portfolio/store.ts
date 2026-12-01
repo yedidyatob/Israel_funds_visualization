@@ -128,10 +128,12 @@ export const useBook = create<Store>()(
           if (fx) {
             if (fx.usdIls && fx.usdIls > 0) settings.usdIls = fx.usdIls;
             if (fx.eurIls && fx.eurIls > 0) settings.eurIls = fx.eurIls;
+            if (fx.gbpIls && fx.gbpIls > 0) settings.gbpIls = fx.gbpIls;
             if (fx.primeRate && fx.primeRate > 0) settings.primeRate = fx.primeRate;
             if (fx.asOf) settings.fxAsOf = fx.asOf;
             if (fx.usdHistory?.length) settings.fxUsd = normalizeSeries(fx.usdHistory);
             if (fx.eurHistory?.length) settings.fxEur = normalizeSeries(fx.eurHistory);
+            if (fx.gbpHistory?.length) settings.fxGbp = normalizeSeries(fx.gbpHistory);
           }
           return {
             settings,
@@ -305,6 +307,8 @@ export const useBook = create<Store>()(
             ...saved.settings,
             fxUsd: normalizeSeries(saved.settings?.fxUsd ?? current.settings.fxUsd),
             fxEur: normalizeSeries(saved.settings?.fxEur ?? current.settings.fxEur),
+            fxGbp: normalizeSeries(saved.settings?.fxGbp ?? current.settings.fxGbp),
+            gbpIls: saved.settings?.gbpIls && saved.settings.gbpIls > 0 ? saved.settings.gbpIls : current.settings.gbpIls,
             agorotScaled: saved.settings?.agorotScaled ?? current.settings.agorotScaled,
           },
           deposits: saved.deposits ?? [],

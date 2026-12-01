@@ -8,7 +8,7 @@ import { inferListing } from "@/lib/portfolio/transfer";
 import { refreshNewHolding } from "@/components/use-refresh";
 import type { Currency, Holding } from "@/lib/portfolio/types";
 
-const currencies: Currency[] = ["ILS", "USD", "EUR"];
+const currencies: Currency[] = ["ILS", "USD", "EUR", "GBP"];
 
 export function BuyDialog({
   open,

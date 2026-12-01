@@ -3,6 +3,7 @@ import { DataPanel } from "@/components/data-panel";
 import { formatMoney, formatPct, formatSignedMoney } from "@/lib/format";
 import { holdingStats, summarize } from "@/lib/portfolio/calc";
 import { useBook } from "@/lib/portfolio/store";
+import type { Currency } from "@/lib/portfolio/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -140,7 +141,7 @@ function Stat({
 }: {
   label: string;
   value: number;
-  currency: "ILS" | "USD" | "EUR";
+  currency: Currency;
   plain?: boolean;
 }) {
   const tone = plain ? "text-ink" : value > 0 ? "text-gain" : value < 0 ? "text-loss" : "text-ink";

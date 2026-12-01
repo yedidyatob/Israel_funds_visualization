@@ -89,7 +89,8 @@ function currencyOf(value: unknown): Currency {
   const text = String(value ?? "ILS").toUpperCase();
   if (text.startsWith("US")) return "USD";
   if (text.startsWith("EU")) return "EUR";
-  if (text === "USD" || text === "ILS" || text === "EUR") return text;
+  if (text.startsWith("GB") || text === "POUND" || text === "STERLING") return "GBP";
+  if (text === "USD" || text === "ILS" || text === "EUR" || text === "GBP") return text;
   return "ILS";
 }
 
@@ -101,13 +102,16 @@ export function assetOf(symbol: string, name: string): AssetClass {
   return "stock";
 }
 
-/** A security number is Tel Aviv. A letter ticker is looked up as a US listing unless the currency is shekels. */
+/** A security number is Tel Aviv. A euro or pound currency is looked up on a European venue. */
 export function inferListing(symbol: string, currency: Currency): { exchange: Exchange; currency: Currency; assetClass: AssetClass } {
   const clean = symbol.trim();
   if (/^\d{4,}$/.test(clean) || /\.TA$/i.test(clean)) {
     return { exchange: "TASE", currency: "ILS", assetClass: assetOf(clean, "") };
   }
-  if (/\.L$/i.test(clean)) return { exchange: "LSE", currency, assetClass: "stock" };
+  if (/\.L$/i.test(clean) || currency === "GBP") return { exchange: "LSE", currency, assetClass: "stock" };
+  if (currency === "EUR" || /\.(DE|PA|AS|MI|MC|BR|IR|VI|LS|HE)$/i.test(clean)) {
+    return { exchange: "OTHER", currency, assetClass: assetOf(clean, "") };
+  }
   if (currency === "ILS") return { exchange: "TASE", currency: "ILS", assetClass: "stock" };
   return { exchange: "NASDAQ", currency, assetClass: "stock" };
 }
@@ -331,6 +335,8 @@ export function fromJson(text: string): BookData {
       ...parsed.settings,
       fxUsd: normalizeSeries(parsed.settings.fxUsd),
       fxEur: normalizeSeries(parsed.settings.fxEur),
+      fxGbp: normalizeSeries(parsed.settings.fxGbp),
+      gbpIls: parsed.settings.gbpIls && parsed.settings.gbpIls > 0 ? parsed.settings.gbpIls : 4.2,
       agorotScaled: parsed.settings.agorotScaled ?? false,
     },
   };

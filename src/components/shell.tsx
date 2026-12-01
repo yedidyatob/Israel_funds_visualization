@@ -68,7 +68,7 @@ export function Shell({ children }: { children: ReactNode }) {
               Cheshbon
             </Link>
             <div className="flex rounded-md border border-line">
-              {(["ILS", "USD", "EUR"] as Currency[]).map((currency) => (
+              {(["ILS", "USD", "EUR", "GBP"] as Currency[]).map((currency) => (
                 <button
                   key={currency}
                   type="button"

@@ -70,7 +70,9 @@ export function eligibleShares(lots: Lot[], sales: Sale[], holdingId: string, ex
 export function toIls(amount: number, currency: Currency, settings: Settings) {
   if (currency === "ILS") return amount;
   if (currency === "USD") return amount * settings.usdIls;
-  return amount * settings.eurIls;
+  if (currency === "EUR") return amount * settings.eurIls;
+  if (currency === "GBP") return amount * settings.gbpIls;
+  return amount;
 }
 
 export function convert(amount: number, from: Currency, to: Currency, settings: Settings) {
@@ -78,7 +80,8 @@ export function convert(amount: number, from: Currency, to: Currency, settings: 
   const ils = toIls(amount, from, settings);
   if (to === "ILS") return ils;
   if (to === "USD") return settings.usdIls ? ils / settings.usdIls : ils;
-  return settings.eurIls ? ils / settings.eurIls : ils;
+  if (to === "EUR") return settings.eurIls ? ils / settings.eurIls : ils;
+  return settings.gbpIls ? ils / settings.gbpIls : ils;
 }
 
 function compound(principal: number, from: string, to: string, apr: number, compounding: Compounding) {
