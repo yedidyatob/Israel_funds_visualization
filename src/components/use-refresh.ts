@@ -57,8 +57,12 @@ async function refreshTargets(targets: Holding[], announce: boolean) {
   await syncDividends(fresh);
   if (!announce) return;
   const failed = result.quotes.filter((quote) => !quote.ok);
-  if (failed.length) setNotice(`Updated ${good.length} of ${targets.length} closes. ${failed.length} could not be priced.`);
-  else setNotice("Closes updated.");
+  const names = failed.map((quote) => targets.find((row) => row.id === quote.holdingId)?.symbol ?? "?").join(", ");
+  const fxNote = result.fx?.usdHistory?.length || result.fx?.gbpHistory?.length || result.fx?.eurHistory?.length
+    ? ""
+    : " Historical exchange rates did not load, so gains use today's rate.";
+  if (failed.length) setNotice(`Updated ${good.length} of ${targets.length} closes. Could not price: ${names}. Their closes may be out of date.${fxNote}`);
+  else setNotice(`Closes updated.${fxNote}`);
 }
 
 export function refreshNewHolding(holding: Holding) {

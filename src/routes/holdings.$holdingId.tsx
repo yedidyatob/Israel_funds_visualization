@@ -83,6 +83,16 @@ function HoldingPage() {
         {exchangeLabel[holding.exchange]} · {holding.currency} · {assetClassLabel[holding.assetClass]}
       </p>
 
+      <div className="mt-4">
+        <p className="text-sm text-muted">Position value</p>
+        <p className="font-display text-4xl leading-none tabular-nums text-ink">
+          {stats?.valueDisplay == null || shares <= 0 ? "—" : formatMoney(stats.valueDisplay, display)}
+        </p>
+        {display !== holding.currency && stats?.value != null && shares > 0 && (
+          <p className="mt-1 text-sm tabular-nums text-muted">{formatMoney(stats.value, holding.currency)}</p>
+        )}
+      </div>
+
       <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line">
         <Metric label="Open shares" value={formatShares(shares)} />
         <Metric

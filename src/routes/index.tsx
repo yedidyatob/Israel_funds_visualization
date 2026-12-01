@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { DataPanel } from "@/components/data-panel";
 import { formatMoney, formatPct, formatSignedMoney } from "@/lib/format";
 import { holdingStats, summarize } from "@/lib/portfolio/calc";
+import { foreignGainsUseSpot, fxFromSettings } from "@/lib/portfolio/fx";
 import { useBook } from "@/lib/portfolio/store";
 import type { Currency } from "@/lib/portfolio/types";
 import { cn } from "@/lib/utils";
@@ -28,8 +29,31 @@ function Overview() {
     .filter((row): row is NonNullable<typeof row> => Boolean(row && row.shares > 1e-8))
     .sort((a, b) => (b.valueDisplay ?? 0) - (a.valueDisplay ?? 0));
 
+  const empty = book.holdings.length === 0 && book.deposits.length === 0 && book.benefits.length === 0;
+  const fxMissing =
+    book.holdings.length > 0 &&
+    foreignGainsUseSpot(
+      book.holdings.map((holding) => holding.currency),
+      summary.display,
+      fxFromSettings(book.settings),
+    );
+
+  if (empty) {
+    return (
+      <div>
+        <DataPanel onboarding />
+        <p className="mt-4 text-sm text-muted">Net worth, gains and dividends appear here once the book has data.</p>
+      </div>
+    );
+  }
+
   return (
     <div>
+      {fxMissing && (
+        <p className="mb-4 rounded-md border border-line bg-surface p-3 text-sm text-loss">
+          Historical exchange rates are missing, so foreign gains use today's rate. Refresh prices to retry.
+        </p>
+      )}
       <p className="text-sm text-muted">Net worth</p>
       <p className="font-display text-5xl leading-none tabular-nums text-ink">
         {formatMoney(summary.netWorth, summary.display)}
