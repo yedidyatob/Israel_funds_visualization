@@ -16,9 +16,12 @@ function SavingsPage() {
   const ui = useUi();
   const summary = summarize(book);
   const removeDeposit = useBook((state) => state.removeDeposit);
+  const updateDeposit = useBook((state) => state.updateDeposit);
   const removeBenefit = useBook((state) => state.removeBenefit);
   const removeSnapshot = useBook((state) => state.removeSnapshot);
   const today = todayISO();
+  const openDeposits = book.deposits.filter((row) => !row.closedOn);
+  const closedDeposits = book.deposits.filter((row) => row.closedOn);
   const pensions = book.benefits.filter((row) => row.kind === "pension");
   const studies = book.benefits.filter((row) => row.kind === "hishtalmut");
 
@@ -37,11 +40,11 @@ function SavingsPage() {
           Accrued value {formatMoney(summary.depositValue, summary.display)} · gain{" "}
           {formatSignedMoney(summary.depositInterest, summary.display)}
         </p>
-        {!book.deposits.length && (
-          <p className="mt-3 text-sm text-muted">No deposits yet.</p>
+        {!openDeposits.length && (
+          <p className="mt-3 text-sm text-muted">{closedDeposits.length ? "No open deposits." : "No deposits yet."}</p>
         )}
         <ul className="mt-2 divide-y divide-line border-y border-line">
-          {book.deposits.map((deposit) => (
+          {openDeposits.map((deposit) => (
             <DepositRow
               key={deposit.id}
               deposit={deposit}
@@ -50,12 +53,41 @@ function SavingsPage() {
               display={summary.display}
               fx={fxFromSettings(book.settings)}
               onEdit={() => ui.open({ name: "deposit", depositId: deposit.id })}
+              onClose={() => {
+                if (window.confirm("Mark this deposit as redeemed? It leaves your net worth. Its history stays under Closed deposits.")) {
+                  updateDeposit(deposit.id, { closedOn: today });
+                }
+              }}
               onRemove={() => {
                 if (window.confirm("Remove this deposit?")) removeDeposit(deposit.id);
               }}
             />
           ))}
         </ul>
+        {closedDeposits.length > 0 && (
+          <details className="mt-4">
+            <summary className="flex h-11 cursor-pointer items-center text-sm text-muted">
+              Closed deposits ({closedDeposits.length})
+            </summary>
+            <ul className="divide-y divide-line border-y border-line">
+              {closedDeposits.map((deposit) => (
+                <DepositRow
+                  key={deposit.id}
+                  deposit={deposit}
+                  prime={book.settings.primeRate}
+                  today={today}
+                  display={summary.display}
+                  fx={fxFromSettings(book.settings)}
+                  onEdit={() => ui.open({ name: "deposit", depositId: deposit.id })}
+                  onReopen={() => updateDeposit(deposit.id, { closedOn: null })}
+                  onRemove={() => {
+                    if (window.confirm("Remove this deposit and its history?")) removeDeposit(deposit.id);
+                  }}
+                />
+              ))}
+            </ul>
+          </details>
+        )}
       </section>
 
       <BenefitSection
@@ -93,6 +125,8 @@ function DepositRow({
   display,
   fx,
   onEdit,
+  onClose,
+  onReopen,
   onRemove,
 }: {
   deposit: Deposit;
@@ -101,8 +135,11 @@ function DepositRow({
   display: Currency;
   fx: FxTable;
   onEdit: () => void;
+  onClose?: () => void;
+  onReopen?: () => void;
   onRemove: () => void;
 }) {
+  const closed = Boolean(deposit.closedOn);
   const value = depositValue(deposit, prime, today);
   const interest = value - deposit.principal;
   const showFx = deposit.currency !== display;
@@ -126,7 +163,7 @@ function DepositRow({
           <p className="font-medium">{deposit.name}</p>
           <p className="text-sm text-muted" dir="auto">
             {deposit.bank}
-            {matured ? " · matured" : ""}
+            {closed ? ` · redeemed ${formatDate(deposit.closedOn ?? today)}` : matured ? " · matured" : ""}
           </p>
         </div>
         <div className="text-right">
@@ -148,7 +185,17 @@ function DepositRow({
         {deposit.maturesOn ? ` · matures ${formatDate(deposit.maturesOn)}` : ""}
       </p>
       {deposit.notes && <p className="mt-1 text-sm text-muted">{deposit.notes}</p>}
-      <div className="mt-2 flex gap-2">
+      <div className="mt-2 flex flex-wrap gap-2">
+        {onClose && (
+          <Button variant="surface" className="px-3" onClick={onClose}>
+            Mark redeemed
+          </Button>
+        )}
+        {onReopen && (
+          <Button variant="surface" className="px-3" onClick={onReopen}>
+            Reopen
+          </Button>
+        )}
         <Button variant="ghost" className="px-3" onClick={onEdit}>
           Edit
         </Button>

@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DataPanel } from "@/components/data-panel";
-import { formatMoney, formatPct, formatSignedMoney } from "@/lib/format";
+import { formatMoney, formatPct, formatSignedMoney, todayISO } from "@/lib/format";
 import { holdingStats, summarize } from "@/lib/portfolio/calc";
 import { foreignGainsUseSpot, fxFromSettings } from "@/lib/portfolio/fx";
+import { stalePriceNote } from "@/lib/portfolio/stale";
 import { useBook } from "@/lib/portfolio/store";
 import type { Currency } from "@/lib/portfolio/types";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,8 @@ function Overview() {
       fxFromSettings(book.settings),
     );
 
+  const staleHoldings = open.filter((row) => stalePriceNote(row.holding, book.failedQuotes, todayISO()));
+
   if (empty) {
     return (
       <div>
@@ -52,6 +55,12 @@ function Overview() {
       {fxMissing && (
         <p className="mb-4 rounded-md border border-line bg-surface p-3 text-sm text-loss">
           Historical exchange rates are missing, so foreign gains use today's rate. Refresh prices to retry.
+        </p>
+      )}
+      {staleHoldings.length > 0 && (
+        <p className="mb-4 rounded-md border border-line bg-surface p-3 text-sm text-loss">
+          {staleHoldings.length === 1 ? "1 price is" : `${staleHoldings.length} prices are`} out of date:{" "}
+          {staleHoldings.map((row) => row.holding.symbol).join(", ")}. Values use the last close we have. Refresh prices to retry.
         </p>
       )}
       <p className="text-sm text-muted">Net worth</p>
@@ -140,6 +149,11 @@ function Overview() {
                     >
                       {gain == null ? "No close" : `${formatSignedMoney(gain, summary.display)} ${formatPct(pct)}`}
                     </span>
+                    {stalePriceNote(row.holding, book.failedQuotes, todayISO()) && (
+                      <span className="block text-xs text-loss">
+                        {stalePriceNote(row.holding, book.failedQuotes, todayISO())}
+                      </span>
+                    )}
                     {showNative && (
                       <span className="block text-xs tabular-nums text-muted">
                         {formatSignedMoney(row.unrealized ?? 0, row.holding.currency)} in {row.holding.currency}

@@ -13,7 +13,7 @@ export type DialogState =
   | { name: "buy"; holdingId?: string }
   | { name: "sell"; lotId: string }
   | { name: "lot"; lotId: string }
-  | { name: "dividend"; holdingId?: string }
+  | { name: "dividend"; holdingId?: string; dividendId?: string }
   | { name: "deposit"; depositId?: string }
   | { name: "benefit"; kind: BenefitKind; accountId?: string }
   | { name: "snapshot"; accountId: string };
@@ -141,6 +141,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <DividendDialog
           open={dialog?.name === "dividend"}
           holdingId={dialog?.name === "dividend" ? dialog.holdingId : undefined}
+          dividendId={dialog?.name === "dividend" ? dialog.dividendId : undefined}
           onClose={ui.close}
         />
         <DepositDialog

@@ -28,6 +28,9 @@ export type QuotePatch = {
 };
 
 type Actions = {
+  /** Holdings whose last refresh found no price. Not saved. */
+  failedQuotes: string[];
+  setFailedQuotes: (checked: string[], failed: string[]) => void;
   notice: string | null;
   setNotice: (notice: string | null) => void;
   updateSettings: (patch: Partial<Settings>) => void;
@@ -40,6 +43,7 @@ type Actions = {
   updateHolding: (holdingId: string, patch: Partial<Holding>) => void;
   applyQuotes: (quotes: QuotePatch[], fx?: FxUpdate) => void;
   addDividend: (dividend: Dividend) => void;
+  updateDividend: (dividendId: string, patch: Partial<Omit<Dividend, "id">>) => void;
   removeDividend: (dividendId: string) => void;
   replaceYahooDividends: (holdingId: string, rows: Dividend[]) => void;
   removeHolding: (holdingId: string) => void;
@@ -64,6 +68,11 @@ export const useBook = create<Store>()(
     (set, get) => ({
       ...cloneSeed(),
       notice: null,
+      failedQuotes: [],
+      setFailedQuotes: (checked, failed) =>
+        set((state) => ({
+          failedQuotes: [...state.failedQuotes.filter((id) => !checked.includes(id)), ...failed],
+        })),
       setNotice: (notice) => set({ notice }),
       updateSettings: (patch) => set((state) => ({ settings: { ...state.settings, ...patch } })),
       buyNew: (holding, lot) =>
@@ -151,6 +160,10 @@ export const useBook = create<Store>()(
           };
         }),
       addDividend: (dividend) => set((state) => ({ dividends: [dividend, ...state.dividends] })),
+      updateDividend: (dividendId, patch) =>
+        set((state) => ({
+          dividends: state.dividends.map((row) => (row.id === dividendId ? { ...row, ...patch } : row)),
+        })),
       removeDividend: (dividendId) =>
         set((state) => ({ dividends: state.dividends.filter((row) => row.id !== dividendId) })),
       replaceYahooDividends: (holdingId, rows) =>

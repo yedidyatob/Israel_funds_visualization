@@ -79,6 +79,8 @@ export type Deposit = {
   compounding: Compounding;
   schedule: RatePoint[];
   notes: string;
+  /** Date the money was taken out. Closed deposits leave net worth but keep their history. */
+  closedOn?: string | null;
 };
 
 export type BenefitKind = "pension" | "hishtalmut";

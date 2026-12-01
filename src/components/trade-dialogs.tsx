@@ -321,14 +321,18 @@ export function LotDialog({ open, lotId, onClose }: { open: boolean; lotId?: str
 export function DividendDialog({
   open,
   holdingId,
+  dividendId,
   onClose,
 }: {
   open: boolean;
   holdingId?: string;
+  dividendId?: string;
   onClose: () => void;
 }) {
   const holdings = useBook((state) => state.holdings);
   const addDividend = useBook((state) => state.addDividend);
+  const updateDividend = useBook((state) => state.updateDividend);
+  const existing = useBook((state) => state.dividends.find((row) => row.id === dividendId));
   const lots = useBook((state) => state.lots);
   const sales = useBook((state) => state.sales);
   const [selected, setSelected] = useState(holdingId ?? holdings[0]?.id ?? "");
@@ -343,6 +347,17 @@ export function DividendDialog({
 
   useEffect(() => {
     if (!open) return;
+    if (existing) {
+      setSelected(existing.holdingId);
+      setExDate(existing.exDate);
+      setPayDate(existing.payDate);
+      setPerShare(String(existing.perShare));
+      setShares(String(existing.shares));
+      setTax(existing.tax ? String(existing.tax) : "");
+      setReinvested(existing.reinvested);
+      setError(null);
+      return;
+    }
     const id = holdingId ?? useBook.getState().holdings[0]?.id ?? "";
     setSelected(id);
     const today = todayISO();
@@ -354,7 +369,7 @@ export function DividendDialog({
     setError(null);
     const book = useBook.getState();
     setShares(id ? String(eligibleShares(book.lots, book.sales, id, today)) : "");
-  }, [open, holdingId]);
+  }, [open, holdingId, existing]);
 
   function refreshShares(id: string, date: string) {
     setShares(String(eligibleShares(lots, sales, id, date)));
@@ -373,8 +388,7 @@ export function DividendDialog({
       return;
     }
     const taxValue = parseNum(tax) ?? 0;
-    addDividend({
-      id: crypto.randomUUID(),
+    const row = {
       holdingId: holding.id,
       exDate,
       payDate: payDate || exDate,
@@ -383,15 +397,18 @@ export function DividendDialog({
       currency: holding.currency,
       tax: taxValue,
       reinvested,
-      source: "manual",
-    });
+      // An edited row is yours now, so the next price refresh keeps it instead of re-importing it.
+      source: "manual" as const,
+    };
+    if (existing) updateDividend(existing.id, row);
+    else addDividend({ id: crypto.randomUUID(), ...row });
     onClose();
   }
 
   const gross = (parseNum(perShare) ?? 0) * (parseNum(shares) ?? 0);
 
   return (
-    <Sheet open={open} onOpenChange={(next) => !next && onClose()} title="Dividend" description="Gross distribution for the shares you held on the ex-date. Withholding is optional.">
+    <Sheet open={open} onOpenChange={(next) => !next && onClose()} title={existing ? "Edit dividend" : "Dividend"} description="Gross distribution for the shares you held on the ex-date. Enter the tax actually withheld, or leave it empty for none.">
       <form className="flex flex-col gap-3" onSubmit={submit}>
         <Field label="Line">
           <SelectInput
@@ -443,7 +460,7 @@ export function DividendDialog({
           Reinvested (still counts as income)
         </label>
         {error && <p className="text-sm text-loss">{error}</p>}
-        <Button type="submit">Save dividend</Button>
+        <Button type="submit">{existing ? "Save changes" : "Save dividend"}</Button>
       </form>
     </Sheet>
   );

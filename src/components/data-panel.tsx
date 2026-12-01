@@ -129,7 +129,7 @@ export function DataPanel({ onboarding = false }: { onboarding?: boolean }) {
           Everything stays in this browser. Bring your history from Donatello, or add your first holding by hand.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <label className="inline-flex h-11 cursor-pointer items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-fg">
+          <label className="inline-flex h-11 cursor-pointer items-center rounded-md border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-2">
             Import Donatello file
             <input
               className="sr-only"

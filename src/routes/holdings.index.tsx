@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { formatMoney, formatPct, formatSignedMoney, formatShares } from "@/lib/format";
+import { formatMoney, formatPct, formatSignedMoney, formatShares, todayISO } from "@/lib/format";
 import { holdingStats } from "@/lib/portfolio/calc";
+import { stalePriceNote } from "@/lib/portfolio/stale";
 import { useBook } from "@/lib/portfolio/store";
 import { cn } from "@/lib/utils";
 
@@ -95,6 +96,11 @@ function HoldingsPage() {
                     : ""}
                   {row.holding.priceAsOf ? ` · ${row.holding.priceAsOf}` : ""}
                 </span>
+                {open && stalePriceNote(row.holding, book.failedQuotes, todayISO()) && (
+                  <span className="mt-1 block text-sm text-loss">
+                    {stalePriceNote(row.holding, book.failedQuotes, todayISO())}
+                  </span>
+                )}
               </Link>
             </li>
           );

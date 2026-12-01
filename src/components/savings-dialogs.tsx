@@ -93,6 +93,7 @@ export function DepositDialog({
       compounding: form.compounding,
       schedule,
       notes: form.notes.trim(),
+      closedOn: existing?.closedOn ?? null,
     };
     if (existing) updateDeposit(existing.id, deposit);
     else addDeposit(deposit);

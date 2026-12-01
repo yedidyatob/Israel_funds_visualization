@@ -90,12 +90,22 @@ function IncomePage() {
                       {formatDate(dividend.exDate)} · {formatShares(dividend.shares)} shares
                       {dividend.tax ? ` · tax ${formatMoney(dividend.tax, dividend.currency, 2)}` : ""}
                     </span>
+                    {dividend.source === "yahoo" && dividend.tax === 0 && (
+                      <span className="block text-loss">No withholding recorded</span>
+                    )}
                   </span>
                   <span className="text-right">
                     <span className="block tabular-nums">{formatMoney(netDisplay, display, 2)}</span>
                     {dividend.currency !== display && (
                       <span className="block text-xs tabular-nums text-muted">{formatMoney(net, dividend.currency, 2)}</span>
                     )}
+                    <button
+                      type="button"
+                      className="py-2 text-primary"
+                      onClick={() => ui.open({ name: "dividend", holdingId: dividend.holdingId, dividendId: dividend.id })}
+                    >
+                      Edit
+                    </button>
                   </span>
                 </li>
               );

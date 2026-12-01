@@ -109,7 +109,8 @@ export function currentApr(deposit: Deposit, prime: number, asOf: string) {
   return deposit.apr;
 }
 
-export function depositValue(deposit: Deposit, prime: number, asOf = todayISO()) {
+export function depositValue(deposit: Deposit, prime: number, asOfDate = todayISO()) {
+  const asOf = deposit.closedOn && deposit.closedOn < asOfDate ? deposit.closedOn : asOfDate;
   const end = endDate(deposit, asOf);
   if (end <= deposit.openedOn) return deposit.principal;
   const factor = deposit.linkageFactor > 0 ? deposit.linkageFactor : 1;
@@ -280,6 +281,7 @@ export function summarize(book: BookData, asOf = todayISO()): Summary {
   let cashValue = 0;
   let cashPrincipal = 0;
   for (const deposit of book.deposits) {
+    if (deposit.closedOn && deposit.closedOn <= asOf) continue;
     const value = depositValue(deposit, settings.primeRate, asOf);
     cashValue += inDisplay(value, deposit.currency);
     cashPrincipal += convertAmount(deposit.principal, deposit.currency, display, deposit.openedOn, fx);

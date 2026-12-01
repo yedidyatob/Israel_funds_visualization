@@ -28,6 +28,10 @@ async function refreshTargets(targets: Holding[], announce: boolean) {
     (quote): quote is typeof quote & { price: number; source: "yahoo" | "bizportal" } =>
       quote.ok && quote.price != null && (quote.source === "yahoo" || quote.source === "bizportal"),
   );
+  useBook.getState().setFailedQuotes(
+    targets.map((holding) => holding.id),
+    targets.filter((holding) => !good.some((quote) => quote.holdingId === holding.id)).map((holding) => holding.id),
+  );
   applyQuotes(
     good.map((quote) => ({
       holdingId: quote.holdingId,

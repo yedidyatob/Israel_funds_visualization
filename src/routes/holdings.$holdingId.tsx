@@ -11,10 +11,12 @@ import {
   formatPrice,
   formatShares,
   formatSignedMoney,
+  todayISO,
 } from "@/lib/format";
 import { bookInShekels } from "@/lib/portfolio/agorot";
 import { holdingStats, lotOpenCost, lotRealizedEconomic, lotUnrealized, lotUnrealizedEconomic, openShares } from "@/lib/portfolio/calc";
 import { convertAmount, fxFromSettings, rateCaption, type FxTable } from "@/lib/portfolio/fx";
+import { stalePriceNote } from "@/lib/portfolio/stale";
 import { useBook } from "@/lib/portfolio/store";
 import type { Currency } from "@/lib/portfolio/types";
 import { cn } from "@/lib/utils";
@@ -62,6 +64,7 @@ function HoldingPage() {
   const display = book.settings.displayCurrency;
   const fx = fxFromSettings(book.settings);
   const dividends = book.dividends.filter((row) => row.holdingId === holding.id);
+  const staleNote = stalePriceNote(holding, book.failedQuotes, todayISO());
   const priced = holding.lastClose != null && unrealizedDisplay != null;
   const day =
     shown.lastClose != null && shown.priorClose
@@ -124,6 +127,7 @@ function HoldingPage() {
       <p className="mt-2 text-sm text-muted">
         {holding.priceAsOf ? `Close as of ${formatDate(holding.priceAsOf)}` : "No market close yet"}
       </p>
+      {staleNote && <p className="mt-1 text-sm text-loss">{staleNote}</p>}
 
       <div className="mt-8 flex items-baseline justify-between">
         <h3 className="font-display text-2xl">Open slots</h3>
@@ -196,12 +200,27 @@ function HoldingPage() {
                     {dividend.reinvested ? " · reinvested" : ""}
                     {dividend.source === "yahoo" ? " · market" : ""}
                   </span>
+                  {dividend.source === "yahoo" && dividend.tax === 0 && (
+                    <span className="block text-loss">No withholding recorded</span>
+                  )}
+                  {dividend.tax > 0 && (
+                    <span className="block text-muted">Tax withheld {formatMoney(dividend.tax, dividend.currency, 2)}</span>
+                  )}
                 </span>
                 <span className="text-right">
                   <span className="block tabular-nums">{formatMoney(net, dividend.currency, 2)}</span>
-                  <button type="button" className="text-loss" onClick={() => removeDividend(dividend.id)}>
-                    Remove
-                  </button>
+                  <span className="flex justify-end gap-4">
+                    <button
+                      type="button"
+                      className="py-2 text-primary"
+                      onClick={() => ui.open({ name: "dividend", holdingId: holding.id, dividendId: dividend.id })}
+                    >
+                      Edit
+                    </button>
+                    <button type="button" className="py-2 text-loss" onClick={() => removeDividend(dividend.id)}>
+                      Remove
+                    </button>
+                  </span>
                 </span>
               </li>
             );
