@@ -105,7 +105,12 @@ function Overview() {
 
       <section className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-4">
         <Stat label="Unrealized" value={summary.unrealized} currency={summary.display} />
-        <Stat label="Realized" value={summary.realized} currency={summary.display} />
+        <Stat
+          label="Realized gains"
+          value={summary.realized}
+          currency={summary.display}
+          note={`Sales ${formatSignedMoney(summary.realizedSales, summary.display)} · Deposits ${formatSignedMoney(summary.realizedDeposits, summary.display)}`}
+        />
         <Stat label="Dividends, 12m" value={summary.dividends12m} currency={summary.display} plain />
         <Stat label="Deposit gain" value={summary.depositInterest} currency={summary.display} plain />
       </section>
@@ -176,7 +181,9 @@ function Stat({
   value,
   currency,
   plain,
+  note,
 }: {
+  note?: string;
   label: string;
   value: number;
   currency: Currency;
@@ -189,6 +196,7 @@ function Stat({
       <p className={cn("mt-1 text-sm font-medium tabular-nums sm:text-base", tone)}>
         {plain ? formatMoney(value, currency) : formatSignedMoney(value, currency)}
       </p>
+      {note && <p className="mt-1 text-xs tabular-nums text-muted">{note}</p>}
     </div>
   );
 }

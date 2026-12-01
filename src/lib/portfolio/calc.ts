@@ -1,6 +1,6 @@
-import { todayISO } from "@/lib/format";
-import { bookInShekels } from "@/lib/portfolio/agorot";
-import { convertAmount, economicGain, fxFromSettings, type FxTable } from "@/lib/portfolio/fx";
+import { todayISO } from "../format.ts";
+import { bookInShekels } from "./agorot.ts";
+import { convertAmount, economicGain, fxFromSettings, type FxTable } from "./fx.ts";
 import type {
   BenefitAccount,
   BookData,
@@ -168,7 +168,10 @@ export type Summary = {
   marketValue: number;
   marketCost: number;
   unrealized: number;
+  /** Investment sale gains plus redeemed deposit gains. */
   realized: number;
+  realizedSales: number;
+  realizedDeposits: number;
   dividends: number;
   dividends12m: number;
   depositValue: number;
@@ -280,8 +283,22 @@ export function summarize(book: BookData, asOf = todayISO()): Summary {
 
   let cashValue = 0;
   let cashPrincipal = 0;
+  let realizedDeposits = 0;
   for (const deposit of book.deposits) {
-    if (deposit.closedOn && deposit.closedOn <= asOf) continue;
+    if (deposit.closedOn && deposit.closedOn <= asOf) {
+      // Redeemed: out of net worth, but its gain is realized. Same rule as sales:
+      // principal at the open-date rate, value at the redeem-date rate.
+      realizedDeposits += economicGain(
+        deposit.principal,
+        depositValue(deposit, settings.primeRate, asOf),
+        deposit.currency,
+        display,
+        deposit.openedOn,
+        deposit.closedOn,
+        fx,
+      );
+      continue;
+    }
     const value = depositValue(deposit, settings.primeRate, asOf);
     cashValue += inDisplay(value, deposit.currency);
     cashPrincipal += convertAmount(deposit.principal, deposit.currency, display, deposit.openedOn, fx);
@@ -326,7 +343,9 @@ export function summarize(book: BookData, asOf = todayISO()): Summary {
     marketValue,
     marketCost,
     unrealized,
-    realized,
+    realized: realized + realizedDeposits,
+    realizedSales: realized,
+    realizedDeposits,
     dividends,
     dividends12m,
     depositValue: cashValue,
