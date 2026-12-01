@@ -130,12 +130,6 @@ function IncomePage() {
         </>
       ) : (
         <>
-          <CurrencyTotals
-            rows={sales.map((row) => ({
-              currency: row.holding!.currency,
-              amount: saleRealized(row.lot!, row.sale),
-            }))}
-          />
           <ul className="mt-2 divide-y divide-line border-y border-line">
             {sales.map(({ sale, lot, holding }) => {
               const gain = saleRealized(lot!, sale);
