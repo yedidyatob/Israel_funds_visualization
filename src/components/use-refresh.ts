@@ -3,7 +3,7 @@ import { eligibleShares } from "@/lib/portfolio/calc";
 import { assetOf } from "@/lib/portfolio/transfer";
 import { fetchDividends, refreshQuotes } from "@/lib/quotes.functions";
 import { useBook } from "@/lib/portfolio/store";
-import type { Holding } from "@/lib/portfolio/types";
+import type { Holding, MarketPriceSource } from "@/lib/portfolio/types";
 
 async function refreshTargets(targets: Holding[], announce: boolean) {
   const { applyQuotes, updateHolding, setNotice } = useBook.getState();
@@ -25,8 +25,8 @@ async function refreshTargets(targets: Holding[], announce: boolean) {
     },
   });
   const good = result.quotes.filter(
-    (quote): quote is typeof quote & { price: number; source: "yahoo" | "bizportal" } =>
-      quote.ok && quote.price != null && (quote.source === "yahoo" || quote.source === "bizportal"),
+    (quote): quote is typeof quote & { price: number; source: MarketPriceSource } =>
+      quote.ok && quote.price != null && quote.source != null,
   );
   useBook.getState().setFailedQuotes(
     targets.map((holding) => holding.id),
@@ -60,13 +60,16 @@ async function refreshTargets(targets: Holding[], announce: boolean) {
   const fresh = useBook.getState().holdings.filter((holding) => targets.some((row) => row.id === holding.id));
   await syncDividends(fresh);
   if (!announce) return;
-  const failed = result.quotes.filter((quote) => !quote.ok);
-  const names = failed.map((quote) => targets.find((row) => row.id === quote.holdingId)?.symbol ?? "?").join(", ");
+  const failed = targets.filter((holding) => !good.some((quote) => quote.holdingId === holding.id));
+  const cached = failed.filter((holding) => holding.lastClose != null).map((holding) => holding.symbol);
+  const missing = failed.filter((holding) => holding.lastClose == null).map((holding) => holding.symbol);
   const fxNote = result.fx?.usdHistory?.length || result.fx?.gbpHistory?.length || result.fx?.eurHistory?.length
     ? ""
     : " Historical exchange rates did not load, so gains use today's rate.";
-  if (failed.length) setNotice(`Updated ${good.length} of ${targets.length} closes. Could not price: ${names}. Their closes may be out of date.${fxNote}`);
-  else setNotice(`Closes updated.${fxNote}`);
+  const closeNote = failed.length ? `Fetched ${good.length} of ${targets.length} closes.` : "Closes fetched.";
+  const cachedNote = cached.length ? ` Using saved prices for: ${cached.join(", ")}.` : "";
+  const missingNote = missing.length ? ` No close available for: ${missing.join(", ")}.` : "";
+  setNotice(`${closeNote}${cachedNote}${missingNote}${fxNote}`);
 }
 
 export function refreshNewHolding(holding: Holding) {

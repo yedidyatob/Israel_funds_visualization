@@ -7,7 +7,8 @@ export type Exchange = "TASE" | "NYSE" | "NASDAQ" | "ARCA" | "LSE" | "OTHER";
 
 export type AssetClass = "stock" | "etf" | "bond" | "fund" | "money_market" | "other";
 
-export type PriceSource = "yahoo" | "bizportal" | "manual" | "import";
+export type MarketPriceSource = "yahoo" | "bizportal" | "themarker";
+export type PriceSource = MarketPriceSource | "manual" | "import";
 
 export type Holding = {
   id: string;

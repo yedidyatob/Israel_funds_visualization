@@ -292,7 +292,8 @@ function SlotList({
             : lotRealizedEconomic(lot, sales, currency, display, fx);
         const shown = display === currency ? gain : gainDisplay;
         const shownCurrency = display === currency ? currency : display;
-        const costDisplay = convertAmount(lotOpenCost(lot, sales), currency, display, lot.acquiredOn, fx);
+        const cost = lotOpenCost(lot, sales);
+        const costDisplay = convertAmount(cost, currency, display, lot.acquiredOn, fx);
         const pct =
           display === currency
             ? lot.costPerShare > 0 && price != null
@@ -310,8 +311,18 @@ function SlotList({
               <div>
                 <p className="text-sm font-medium">{formatDate(lot.acquiredOn)}</p>
                 <p className="text-sm text-muted">
-                  {formatShares(open)} of {formatShares(lot.shares)} · cost {formatPrice(lot.costPerShare, currency)}
+                  {formatShares(open)} of {formatShares(lot.shares)} · {formatPrice(lot.costPerShare, currency)} per share
                 </p>
+                {open > 1e-8 && (
+                  <p className="mt-1 text-sm tabular-nums text-ink">
+                    {open < lot.shares ? "Remaining purchase cost" : "Purchase cost"}: {formatMoney(cost, currency, 2)}
+                    {display !== currency && (
+                      <span className="block text-xs text-muted">
+                        {formatMoney(costDisplay, display, 2)}
+                      </span>
+                    )}
+                  </p>
+                )}
               </div>
               <div className="text-right text-sm tabular-nums">
                 {open > 1e-8 ? (

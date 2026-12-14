@@ -35,7 +35,7 @@ export function applyAgorotScale<T extends Pick<BookData, "holdings" | "lots" | 
   return {
     ...book,
     holdings: book.holdings.map((holding) =>
-      ids.has(holding.id)
+      ids.has(holding.id) && holding.priceSource !== "themarker"
         ? { ...holding, lastClose: shekelOrNull(holding.lastClose), priorClose: shekelOrNull(holding.priorClose) }
         : holding,
     ),

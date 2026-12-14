@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { roundQuote } from "@/lib/format";
+import { parseFundQuote } from "@/lib/fund-quote";
 import { normalizeSeries } from "@/lib/portfolio/fx";
-import type { AssetClass, Currency, Exchange, FxSeries } from "@/lib/portfolio/types";
+import type { AssetClass, Currency, Exchange, FxSeries, MarketPriceSource } from "@/lib/portfolio/types";
 import { isIsraeliEtf, shekelQuote } from "@/lib/portfolio/agorot";
 import { assetOf } from "@/lib/portfolio/transfer";
 
@@ -21,7 +22,7 @@ export type QuoteResponse = {
   price: number | null;
   prior: number | null;
   asOf: string | null;
-  source: "yahoo" | "bizportal" | null;
+  source: MarketPriceSource | null;
   name: string | null;
   exchange?: Exchange;
   currency?: Currency;
@@ -239,6 +240,21 @@ async function bizportalPrice(securityId: string) {
   return null;
 }
 
+async function datedFundPrice(securityId: string) {
+  try {
+    const response = await fetch(`https://finance.themarker.com/mtf/${securityId}`, {
+      headers: { accept: "text/html" },
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (response.ok) {
+      return parseFundQuote(await response.text(), securityId, dayInZone("Asia/Jerusalem", new Date()));
+    }
+  } catch {
+    // If the provider is unavailable, try the existing quote source.
+  }
+  return null;
+}
+
 function currencyMatches(holding: Currency, quote: string) {
   if (!quote) return true;
   if (quote === "ILS") return holding === "ILS";
@@ -348,7 +364,10 @@ async function quoteOne(item: QuoteRequest): Promise<QuoteResponse> {
     }
   }
   if (/^\d+$/.test(item.symbol.trim()) && (item.exchange === "TASE" || !symbol)) {
-    const page = await bizportalPrice(item.symbol.trim());
+    const securityId = item.symbol.trim();
+    const dateQuote = item.currency === "ILS" ? await datedFundPrice(securityId) : null;
+    if (dateQuote) return { ...base, ...dateQuote, ok: true, source: "themarker" };
+    const page = await bizportalPrice(securityId);
     if (page && item.currency === "ILS") {
       const named = {
         ...item,
@@ -363,7 +382,7 @@ async function quoteOne(item: QuoteRequest): Promise<QuoteResponse> {
         ok: true,
         price,
         prior: null,
-        asOf: dayInZone("Asia/Jerusalem", new Date()),
+        asOf: null, // The scraped price has no verified trading date.
         source: "bizportal",
         name: page.name,
       };

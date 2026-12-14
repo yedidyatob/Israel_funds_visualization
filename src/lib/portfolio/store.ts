@@ -13,6 +13,7 @@ import type {
   Dividend,
   Holding,
   Lot,
+  MarketPriceSource,
   Sale,
   Settings,
   Snapshot,
@@ -25,7 +26,7 @@ export type QuotePatch = {
   price: number;
   prior: number | null;
   asOf: string | null;
-  source: "yahoo" | "bizportal";
+  source: MarketPriceSource;
 };
 
 type Actions = {
@@ -150,9 +151,15 @@ export const useBook = create<Store>()(
             holdings: state.holdings.map((holding) => {
               const quote = quotes.find((row) => row.holdingId === holding.id);
               if (!quote) return holding;
+              // Never replace a dated close with an undated or older quote. Legacy
+              // Bizportal dates are excluded: they were the fetch date, not the trade date.
+              if (
+                holding.lastClose != null && holding.priceAsOf && holding.priceSource !== "bizportal" &&
+                (!quote.asOf || quote.asOf < holding.priceAsOf)
+              ) return holding;
               return {
                 ...holding,
-                lastClose: isIsraeliEtf(holding) ? shekelQuote(quote.price) : quote.price,
+                lastClose: quote.source !== "themarker" && isIsraeliEtf(holding) ? shekelQuote(quote.price) : quote.price,
                 priorClose: isIsraeliEtf(holding) && quote.prior != null ? shekelQuote(quote.prior) : quote.prior,
                 priceAsOf: quote.asOf,
                 priceSource: quote.source,

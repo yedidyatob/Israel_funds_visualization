@@ -59,7 +59,7 @@ function Overview() {
       )}
       {staleHoldings.length > 0 && (
         <p className="mb-4 rounded-md border border-line bg-surface p-3 text-sm text-loss">
-          {staleHoldings.length === 1 ? "1 price is" : `${staleHoldings.length} prices are`} out of date:{" "}
+          Check the close dates for:{" "}
           {staleHoldings.map((row) => row.holding.symbol).join(", ")}. Values use the last close we have. Refresh prices to retry.
         </p>
       )}
@@ -117,7 +117,7 @@ function Overview() {
 
       <section className="mt-8">
         <div className="mb-2 flex items-baseline justify-between">
-          <h2 className="font-display text-2xl">Open slots</h2>
+          <h2 className="font-display text-2xl">Open holdings</h2>
           <Link to="/holdings" className="text-sm text-primary">
             All holdings
           </Link>
@@ -145,6 +145,9 @@ function Overview() {
                   <span className="text-right">
                     <span className="block tabular-nums text-ink">
                       {row.valueDisplay == null ? "—" : formatMoney(row.valueDisplay, summary.display)}
+                    </span>
+                    <span className="block text-xs tabular-nums text-muted">
+                      Purchase cost: {formatMoney(row.costDisplay, summary.display, 2)}
                     </span>
                     <span
                       className={cn(
