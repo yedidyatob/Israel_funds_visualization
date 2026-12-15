@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { depositValue, summarize } from "./calc.ts";
-import type { BookData, Deposit } from "./types.ts";
+import { depositValue, holdingStats, lotBaseCost, lotOpenCost, summarize } from "./calc.ts";
+import type { BookData, Deposit, Lot, Sale } from "./types.ts";
 
 const dep = (over: Partial<Deposit>): Deposit => ({
   id: "d",
@@ -75,5 +75,46 @@ describe("realized gains with redeemed deposits", () => {
     const usd = dep({ id: "u", currency: "USD", principal: 1000, apr: 0, closedOn: "2026-10-01" });
     const s = summarize(book([usd]), asOf);
     assert.ok(Math.abs(s.realizedDeposits - (1000 * 4 - 1000 * 3)) < 1e-6);
+  });
+});
+
+describe("lot base cost", () => {
+  const lot: Lot = { id: "l", holdingId: "h", acquiredOn: "2026-02-01", shares: 100, costPerShare: 10, fee: 5 };
+  it("is the full original purchase cost including the buy fee", () => {
+    assert.equal(lotBaseCost(lot), 100 * 10 + 5);
+  });
+  it("stays the full cost when the lot is fully sold, while open cost drops to zero", () => {
+    const sales: Sale[] = [
+      { id: "s", lotId: "l", holdingId: "h", soldOn: "2026-06-01", shares: 100, pricePerShare: 12, fee: 3 },
+    ];
+    assert.equal(lotOpenCost(lot, sales), 0);
+    assert.equal(lotBaseCost(lot), 1005);
+  });
+  it("holdingStats reports baseCostDisplay across open and closed lots", () => {
+    const b = book([]);
+    b.lots = [
+      { id: "l1", holdingId: "h", acquiredOn: "2026-02-01", shares: 100, costPerShare: 10, fee: 0 },
+      { id: "l2", holdingId: "h", acquiredOn: "2026-03-01", shares: 50, costPerShare: 8, fee: 4 },
+    ];
+    b.sales = [
+      { id: "s1", lotId: "l1", holdingId: "h", soldOn: "2026-06-01", shares: 40, pricePerShare: 11, fee: 0 },
+      { id: "s2", lotId: "l2", holdingId: "h", soldOn: "2026-07-01", shares: 50, pricePerShare: 9, fee: 0 },
+    ];
+    const stats = holdingStats(b, "h");
+    assert.ok(stats);
+    assert.equal(stats.baseCostDisplay, 1000 + 404); // ILS book: no conversion
+    assert.ok(stats.shares > 0); // l1 still open
+  });
+  it("baseCostDisplay converts at the acquisition-date rate, not today's", () => {
+    const b = book([]);
+    b.holdings = [
+      { id: "h", symbol: "U", name: "U", exchange: "NYSE", currency: "USD", assetClass: "stock", quoteSymbol: "U", lastClose: 12, priorClose: 12, priceAsOf: "2026-12-01", priceSource: "yahoo" },
+    ];
+    b.lots = [{ id: "l", holdingId: "h", acquiredOn: "2026-02-01", shares: 10, costPerShare: 100, fee: 0 }];
+    b.sales = [{ id: "s", lotId: "l", holdingId: "h", soldOn: "2026-06-01", shares: 10, pricePerShare: 110, fee: 0 }];
+    const stats = holdingStats(b, "h");
+    assert.ok(stats);
+    // fxUsd history: 3 ILS/USD from 2026-01-01, 4 from 2026-09-01; spot is 4.
+    assert.equal(stats.baseCostDisplay, 1000 * 3);
   });
 });

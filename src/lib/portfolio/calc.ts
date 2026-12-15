@@ -34,6 +34,11 @@ export function lotOpenCost(lot: Lot, sales: Sale[]) {
   return open * lot.costPerShare + fee;
 }
 
+/** The full original purchase cost of the lot, including the buy fee. */
+export function lotBaseCost(lot: Lot) {
+  return lot.shares * lot.costPerShare + lot.fee;
+}
+
 export function lotRealized(lot: Lot, sales: Sale[]) {
   const mine = sales.filter((sale) => sale.lotId === lot.id);
   const sold = mine.reduce((sum, sale) => sum + sale.shares, 0);
@@ -381,11 +386,13 @@ export function holdingStats(book: BookData, holdingId: string) {
   let realizedDisplay = 0;
   let costDisplay = 0;
   let unrealizedDisplay = 0;
+  let baseCostDisplay = 0;
   let unknown = false;
   for (const lot of lots) {
     const open = openShares(lot, book.sales);
     realized += lotRealized(lot, book.sales);
     realizedDisplay += lotRealizedEconomic(lot, book.sales, holding.currency, display, fx);
+    baseCostDisplay += convertAmount(lotBaseCost(lot), holding.currency, display, lot.acquiredOn, fx);
     if (open <= EPS) continue;
     shares += open;
     cost += lotOpenCost(lot, book.sales);
@@ -414,5 +421,6 @@ export function holdingStats(book: BookData, holdingId: string) {
     unrealizedDisplay: unknown ? null : unrealizedDisplay,
     realizedDisplay,
     valueDisplay,
+    baseCostDisplay,
   };
 }

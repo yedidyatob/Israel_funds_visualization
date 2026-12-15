@@ -96,6 +96,11 @@ function HoldingsPage() {
                     : ""}
                   {row.holding.priceAsOf ? ` · ${row.holding.priceAsOf}` : ""}
                 </span>
+                {!open && row.baseCostDisplay > 0 && (
+                  <span className="mt-1 block text-sm tabular-nums text-muted">
+                    Purchase cost: {formatMoney(row.baseCostDisplay, display, 2)}
+                  </span>
+                )}
                 {open && stalePriceNote(row.holding, book.failedQuotes, todayISO()) && (
                   <span className="mt-1 block text-sm text-loss">
                     {stalePriceNote(row.holding, book.failedQuotes, todayISO())}

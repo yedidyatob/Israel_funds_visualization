@@ -14,7 +14,7 @@ import {
   todayISO,
 } from "@/lib/format";
 import { bookInShekels } from "@/lib/portfolio/agorot";
-import { holdingStats, lotOpenCost, lotRealizedEconomic, lotUnrealized, lotUnrealizedEconomic, openShares } from "@/lib/portfolio/calc";
+import { holdingStats, lotBaseCost, lotOpenCost, lotRealizedEconomic, lotUnrealized, lotUnrealizedEconomic, openShares } from "@/lib/portfolio/calc";
 import { convertAmount, fxFromSettings, rateCaption, type FxTable } from "@/lib/portfolio/fx";
 import { stalePriceNote } from "@/lib/portfolio/stale";
 import { useBook } from "@/lib/portfolio/store";
@@ -292,7 +292,8 @@ function SlotList({
             : lotRealizedEconomic(lot, sales, currency, display, fx);
         const shown = display === currency ? gain : gainDisplay;
         const shownCurrency = display === currency ? currency : display;
-        const cost = lotOpenCost(lot, sales);
+        const isOpen = open > 1e-8;
+        const cost = isOpen ? lotOpenCost(lot, sales) : lotBaseCost(lot);
         const costDisplay = convertAmount(cost, currency, display, lot.acquiredOn, fx);
         const pct =
           display === currency
@@ -313,16 +314,14 @@ function SlotList({
                 <p className="text-sm text-muted">
                   {formatShares(open)} of {formatShares(lot.shares)} · {formatPrice(lot.costPerShare, currency)} per share
                 </p>
-                {open > 1e-8 && (
-                  <p className="mt-1 text-sm tabular-nums text-ink">
-                    {open < lot.shares ? "Remaining purchase cost" : "Purchase cost"}: {formatMoney(cost, currency, 2)}
-                    {display !== currency && (
-                      <span className="block text-xs text-muted">
-                        {formatMoney(costDisplay, display, 2)}
-                      </span>
-                    )}
-                  </p>
-                )}
+                <p className="mt-1 text-sm tabular-nums text-ink">
+                  {isOpen && open < lot.shares ? "Remaining purchase cost" : "Purchase cost"}: {formatMoney(cost, currency, 2)}
+                  {display !== currency && (
+                    <span className="block text-xs text-muted">
+                      {formatMoney(costDisplay, display, 2)}
+                    </span>
+                  )}
+                </p>
               </div>
               <div className="text-right text-sm tabular-nums">
                 {open > 1e-8 ? (
