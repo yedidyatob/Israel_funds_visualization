@@ -1,7 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { BookOpen, Coins, Landmark, Layers, Plus, RefreshCw } from "lucide-react";
+import { BookOpen, Coins, Landmark, Layers, MessageSquare, Plus, RefreshCw } from "lucide-react";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { FeedbackDialog } from "@/components/feedback-dialog";
 import { BenefitDialog, DepositDialog, SnapshotDialog } from "@/components/savings-dialogs";
 import { BuyDialog, DividendDialog, LotDialog, SellDialog } from "@/components/trade-dialogs";
 import { useRefreshQuotes } from "@/components/use-refresh";
@@ -16,7 +17,8 @@ export type DialogState =
   | { name: "dividend"; holdingId?: string; dividendId?: string }
   | { name: "deposit"; depositId?: string }
   | { name: "benefit"; kind: BenefitKind; accountId?: string }
-  | { name: "snapshot"; accountId: string };
+  | { name: "snapshot"; accountId: string }
+  | { name: "feedback" };
 
 type UiValue = {
   open: (dialog: DialogState) => void;
@@ -120,7 +122,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </DropdownMenu.Root>
           </div>
           <div className="mx-auto hidden max-w-3xl gap-1 px-4 pb-3 md:flex">
-            <NavLinks path={path} />
+            <NavLinks path={path} onFeedback={() => ui.open({ name: "feedback" })} />
           </div>
         </header>
         <main className="mx-auto w-full max-w-3xl px-4 pt-5 pb-28 md:pb-16">
@@ -132,7 +134,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </main>
         <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface md:hidden">
           <div className="mx-auto flex max-w-3xl">
-            <NavLinks path={path} />
+            <NavLinks path={path} onFeedback={() => ui.open({ name: "feedback" })} />
           </div>
         </nav>
         <BuyDialog open={dialog?.name === "buy"} holdingId={dialog?.name === "buy" ? dialog.holdingId : undefined} onClose={ui.close} />
@@ -160,6 +162,7 @@ export function Shell({ children }: { children: ReactNode }) {
           accountId={dialog?.name === "snapshot" ? dialog.accountId : undefined}
           onClose={ui.close}
         />
+        <FeedbackDialog open={dialog?.name === "feedback"} onClose={ui.close} />
       </div>
     </UiContext.Provider>
   );
@@ -176,7 +179,7 @@ function MenuItem({ onSelect, children }: { onSelect: () => void; children: Reac
   );
 }
 
-function NavLinks({ path }: { path: string }) {
+function NavLinks({ path, onFeedback }: { path: string; onFeedback: () => void }) {
   return (
     <>
       {NAV.map((item) => {
@@ -197,6 +200,14 @@ function NavLinks({ path }: { path: string }) {
           </Link>
         );
       })}
+      <button
+        type="button"
+        onClick={onFeedback}
+        className="flex h-16 flex-1 flex-col items-center justify-center gap-1 text-xs text-muted md:h-11 md:flex-none md:flex-row md:rounded-md md:px-3"
+      >
+        <MessageSquare className="size-5" />
+        Feedback
+      </button>
     </>
   );
 }

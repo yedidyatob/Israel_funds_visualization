@@ -23,6 +23,16 @@ The template ships with a sign-in layer (Better Auth) that signs in through Grok
 
 `vercel.json` is included. Auth is off by default, so no auth variables are needed. Do not set `DATABASE_URL` while auth is off, since the app then rejects every request on purpose. The app does not need a database for portfolio data.
 
+## Feedback form (optional)
+
+The Feedback button in the app bar emails the site owner through [Resend](https://resend.com) without publishing the owner's address. Until it is configured, the button says the form is not set up and sends nothing. Set these variables in your host (for Vercel: Project > Settings > Environment Variables) and redeploy:
+
+- `RESEND_API_KEY` a Resend API key
+- `FEEDBACK_TO` the inbox that receives feedback
+- `FEEDBACK_FROM` (optional) the sender, defaults to Resend's test sender `Cheshbon feedback <onboarding@resend.dev>`, which delivers only to the Resend account's own email. Use a verified domain sender for anything else.
+
+The recipient and the key stay on the server; visitors send only their message and an optional reply email. Portfolio data is never attached.
+
 ## Scripts
 
 - `npm run build` build for production
