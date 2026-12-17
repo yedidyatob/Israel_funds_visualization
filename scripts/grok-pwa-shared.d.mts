@@ -18,6 +18,7 @@ export declare function grokPwaHeadTags(appName?: string): Array<[string, string
 export declare const GROK_EXTENSIONS_SCRIPT_SRC: string;
 export declare function readGrokProjectId(): string;
 export declare function readGrokExtensionsEnabled(): boolean;
+export declare function allowGrokExtensionsForDeployment(host?: string, runningOnVercel?: boolean): boolean;
 export declare function readXCreator(): string;
 export declare function readXCreatorId(): string;
 export declare function grokXCreatorHeadTags(creator?: string, creatorId?: string): string[];
@@ -41,6 +42,7 @@ export type GrokHeadContext = {
   host?: string | null;
   cwd?: string;
   site?: OgSite;
+  allowGrokExtensions?: boolean;
 };
 
 export declare function readOgSite(cwd?: string): OgSite;
@@ -73,6 +75,7 @@ export declare function normalizeHeadContext(ctx?: GrokHeadContext): {
   host: string;
   cwd: string;
   site: OgSite;
+  allowGrokExtensions: boolean;
 };
 export declare function injectGrokPwaHead(html: string, ctx?: GrokHeadContext): string;
 export declare function createHeadInjector(ctx?: GrokHeadContext): {

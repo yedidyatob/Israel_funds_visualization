@@ -2,7 +2,7 @@
 
 A dashboard to track investments, including Israeli (TASE) and global holdings. Shows holdings, savings and income, with prices in ILS and USD.
 
-Built with TanStack Start, React, Vite and Tailwind. The app was built with Grok Build.
+Built with TanStack Start, React, Vite and Tailwind. Created with Grok.
 
 Live app: https://turbo-winter-zephyr-delta.grok.me
 
@@ -22,6 +22,8 @@ The template ships with a sign-in layer (Better Auth) that signs in through Grok
 ## Deploy
 
 `vercel.json` is included. Auth is off by default, so no auth variables are needed. Do not set `DATABASE_URL` while auth is off, since the app then rejects every request on purpose. The app does not need a database for portfolio data.
+
+The Vercel deployment omits the remote Grok Build extensions script. The Grok-hosted copy, app install metadata, and share preview metadata are not changed by this rule.
 
 ## Feedback form (optional)
 

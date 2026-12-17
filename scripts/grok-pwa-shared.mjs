@@ -212,6 +212,11 @@ export function readGrokExtensionsEnabled() {
   return String(fromProcess ?? "").trim() !== "0";
 }
 
+/** On independently hosted Vercel builds, keep PWA metadata but skip remote JS. */
+export function allowGrokExtensionsForDeployment(host = "", runningOnVercel = false) {
+  return !runningOnVercel && !host.trim().toLowerCase().replace(/:\d+$/, "").endsWith(".vercel.app");
+}
+
 export function readXCreator() {
   const fromProcess = typeof process !== "undefined" ? process.env?.X_CREATOR : "";
   return String(fromProcess ?? "").trim();
@@ -432,12 +437,14 @@ export function normalizeHeadContext(ctx = {}) {
     host: ctx.host ?? "",
     cwd,
     site,
+    allowGrokExtensions: ctx.allowGrokExtensions ?? true,
   };
 }
 
 export function injectGrokPwaHead(html, ctx = {}) {
   if (typeof html !== "string") return html;
-  const { site, projectId, creator, creatorId, host, cwd } = normalizeHeadContext(ctx);
+  const { site, projectId, creator, creatorId, host, cwd, allowGrokExtensions } = normalizeHeadContext(ctx);
+  const extensionsEnabled = allowGrokExtensions && readGrokExtensionsEnabled();
   const documentTitle = titleFromDocument(html);
   const appName = resolveOgTitle(
     site,
@@ -446,7 +453,7 @@ export function injectGrokPwaHead(html, ctx = {}) {
     documentTitle,
   );
   let next = stripShareMetaTags(html);
-  if (!readGrokExtensionsEnabled()) next = stripGrokExtensionsScript(next);
+  if (!extensionsEnabled) next = stripGrokExtensionsScript(next);
 
   const missing = grokPwaHeadTags(appName)
     .filter(([key]) => {
@@ -461,7 +468,7 @@ export function injectGrokPwaHead(html, ctx = {}) {
     grokOgHeadTags({ host, appName, site, documentTitle, cwd }).join(""),
   );
 
-  if (readGrokExtensionsEnabled() && !next.includes("/grok-app-builder/extensions.js")) {
+  if (extensionsEnabled && !next.includes("/grok-app-builder/extensions.js")) {
     missing.push(...grokExtensionsHeadTags(projectId));
   } else if (projectId && !next.includes('name="grok-project-id"')) {
     missing.push(`<meta name="grok-project-id" content="${escapeHtml(projectId)}">`);
@@ -512,6 +519,7 @@ export function createHeadInjector(ctx = {}) {
       host: normalized.host,
       cwd: normalized.cwd,
       site: normalized.site,
+      allowGrokExtensions: normalized.allowGrokExtensions,
     });
 
   return {

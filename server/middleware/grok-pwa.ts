@@ -18,6 +18,7 @@ import installPageTemplate from "../../scripts/install-page.html?raw";
 import { grokOgIdentity } from "virtual:grok-og-identity";
 import {
   acceptsHtml,
+  allowGrokExtensionsForDeployment,
   createHeadInjector,
   isDocumentPath,
   isInstallQuery,
@@ -40,6 +41,7 @@ function injectHeadStreaming(response: Response, host: string): Response {
   const injector = createHeadInjector({
     host,
     site: grokOgIdentity.site,
+    allowGrokExtensions: allowGrokExtensionsForDeployment(host, process.env.VERCEL === "1"),
   });
   const transformed = response.body!.pipeThrough(
     new TransformStream<Uint8Array, Uint8Array>({
