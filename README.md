@@ -25,13 +25,13 @@ The template ships with a sign-in layer (Better Auth) that signs in through Grok
 
 ## Feedback form (optional)
 
-The Feedback button in the app bar emails the site owner through [Resend](https://resend.com) without publishing the owner's address. Until it is configured, the button says the form is not set up and sends nothing. Set these variables in your host (for Vercel: Project > Settings > Environment Variables) and redeploy:
+The Feedback button opens a standalone page on a dedicated Vercel hostname. The portfolio site never loads the reCAPTCHA script or passes holdings, routes, or browser storage to the feedback page. Static Forms receives the message, optional reply email, and reCAPTCHA response. The recipient address is configured in Static Forms, never in this app.
 
-- `RESEND_API_KEY` a Resend API key
-- `FEEDBACK_TO` the inbox that receives feedback
-- `FEEDBACK_FROM` (optional) the sender, defaults to Resend's test sender `Cheshbon feedback <onboarding@resend.dev>`, which delivers only to the Resend account's own email. Use a verified domain sender for anything else.
-
-The recipient and the key stay on the server; visitors send only their message and an optional reply email. Portfolio data is never attached.
+1. Add a fresh, stable `.vercel.app` domain to this project, pointed to Production. Do not use an existing portfolio hostname, change the portfolio domain, or use a per-deployment URL.
+2. Create a free [Static Forms account](https://www.staticforms.dev/register) with the intended receiving email and verify it. In the form's settings, select 30-day retention (not just the inbox's history window) and classic spam filtering. Keep the domain restriction off for server requests. Confirm Delivery is enabled and goes only to the intended address; leave auto-reply and integrations off.
+3. Register the dedicated hostname only for [Google reCAPTCHA v2](https://www.google.com/recaptcha/admin/create), Challenge (v2), checkbox. Keep Google Cloud billing off. Under the form's **Security → CAPTCHA**, enable reCAPTCHA v2 and enter the private legacy reCAPTCHA secret, following [Static Forms' guide](https://www.staticforms.dev/docs/forms/security/recaptcha). The public reCAPTCHA site key goes in Vercel instead.
+4. In Vercel Production variables, set `FEEDBACK_SITE_ORIGIN` to the verified dedicated `https://…vercel.app` address with no path, `FEEDBACK_RECAPTCHA_SITE_KEY` to the public Google site key, and `STATIC_FORMS_API_KEY` (sensitive) to the Static Forms form API key from **General**. Only after the intended recipient and the required CAPTCHA are configured in the provider, set `FEEDBACK_READY=true`, then redeploy the current production build. Do not put secrets in source or use a `VITE_` prefix. The obsolete `WEB3FORMS_ACCESS_KEY` is not used by this version.
+5. Go to the usual portfolio URL and click **Feedback**. Confirm it opens the dedicated hostname, complete the checkbox, send a short non-sensitive test, and check the inbox. The page confirms provider acceptance, which does not prove inbox delivery. The form stays disabled if required settings are missing; unset `FEEDBACK_READY` and redeploy to disable it.
 
 ## Scripts
 
