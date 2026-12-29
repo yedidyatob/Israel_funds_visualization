@@ -269,7 +269,7 @@ export const useBook = create<Store>()(
           return { holdings, lots, sales };
         }),
       replaceBook: (data) => set({ ...data, notice: "Backup restored." }),
-      resetBook: () => set({ ...cloneSeed(), notice: "Book cleared." }),
+      resetBook: () => set({ ...cloneSeed(), notice: "Portfolio cleared." }),
     }),
     {
       name: "cheshbon-book-v1",

@@ -8,7 +8,11 @@ import type { Holding, MarketPriceSource } from "@/lib/portfolio/types";
 async function refreshTargets(targets: Holding[], announce: boolean) {
   const { applyQuotes, updateHolding, setNotice } = useBook.getState();
   if (!targets.length) {
-    if (announce) setNotice("Add a line, then refresh its close.");
+    // Nothing to fetch. Only explain it when the book already holds something
+    // else (deposits, pensions); a brand-new empty book shows the onboarding card.
+    if (announce && useBook.getState().holdings.length > 0) {
+      setNotice("Add a line, then refresh its close.");
+    }
     return;
   }
   const result = await refreshQuotes({

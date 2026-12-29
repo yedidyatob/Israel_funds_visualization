@@ -97,7 +97,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   className="grid size-11 place-items-center rounded-md bg-primary text-primary-fg"
-                  aria-label="Add to the book"
+                  aria-label="Add to the portfolio"
                 >
                   <Plus className="size-5" />
                 </button>

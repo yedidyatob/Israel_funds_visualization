@@ -59,7 +59,7 @@ export function DataPanel({ onboarding = false }: { onboarding?: boolean }) {
             Restore {pendingBook.holdings.length} lines, {pendingBook.lots.length} slots, {pendingBook.deposits.length} deposits and{" "}
             {pendingBook.dividends.length} dividends from this backup? It replaces everything now in this browser (
             {book.holdings.length} lines, {book.lots.length} slots, {book.deposits.length} deposits,{" "}
-            {book.dividends.length} dividends). This can't be undone, so export a backup first if you want to keep the current book.
+            {book.dividends.length} dividends). This can't be undone, so export a backup first if you want to keep the current portfolio.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button
@@ -69,7 +69,7 @@ export function DataPanel({ onboarding = false }: { onboarding?: boolean }) {
                 setNotice("Backup restored.");
               }}
             >
-              Replace my book
+              Replace my portfolio
             </Button>
             <Button
               variant="surface"
@@ -106,10 +106,10 @@ export function DataPanel({ onboarding = false }: { onboarding?: boolean }) {
               onClick={() => {
                 mergeSecurities(pending);
                 setPending(null);
-                setNotice("Slots added to the book.");
+                setNotice("Slots added to the portfolio.");
               }}
             >
-              Add to book
+              Add to portfolio
             </Button>
             <Button variant="ghost" onClick={() => setPending(null)}>
               Cancel
@@ -123,7 +123,7 @@ export function DataPanel({ onboarding = false }: { onboarding?: boolean }) {
   if (onboarding) {
     return (
       <section className="rounded-lg border border-line bg-surface p-5">
-        <h2 className="font-display text-2xl">Start your book</h2>
+        <h2 className="font-display text-2xl">Start your portfolio</h2>
         <p className="mt-2 text-sm text-muted">
           Everything stays in this browser. Bring your history from Donatello, or add your first holding by hand.
         </p>
@@ -236,7 +236,7 @@ export function DataPanel({ onboarding = false }: { onboarding?: boolean }) {
         <Button
           variant="danger"
           onClick={() => {
-            if (window.confirm("Clear the whole book on this browser? Holdings, deposits, and pensions will be removed.")) {
+            if (window.confirm("Clear the whole portfolio on this browser? Holdings, deposits, and pensions will be removed.")) {
               resetBook();
             }
           }}

@@ -45,7 +45,7 @@ function Overview() {
     return (
       <div>
         <DataPanel onboarding />
-        <p className="mt-4 text-sm text-muted">Net worth, gains and dividends appear here once the book has data.</p>
+        <p className="mt-4 text-sm text-muted">Net worth, gains and dividends appear here once the portfolio has data.</p>
       </div>
     );
   }

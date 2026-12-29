@@ -4,7 +4,7 @@ A dashboard to track investments, including Israeli (TASE) and global holdings. 
 
 Built with TanStack Start, React, Vite and Tailwind. Created with Grok.
 
-Live app: https://turbo-winter-zephyr-delta.grok.me
+Live app: https://israel-funds-visualization.vercel.app (the original Grok-hosted copy is at https://turbo-winter-zephyr-delta.grok.me)
 
 ## Run locally (outside Grok)
 
