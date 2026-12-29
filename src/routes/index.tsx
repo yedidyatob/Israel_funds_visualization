@@ -72,7 +72,7 @@ function Overview() {
         {formatMoney(summary.liquid, summary.display)}
       </p>
       <p className="mt-2 text-sm text-muted">
-        {summary.openLines} open lines
+        {summary.openLines} open holdings
         {summary.missingPrices ? ` · ${summary.missingPrices} without a close` : ""}
       </p>
 

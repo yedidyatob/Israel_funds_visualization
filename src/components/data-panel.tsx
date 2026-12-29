@@ -56,9 +56,9 @@ export function DataPanel({ onboarding = false }: { onboarding?: boolean }) {
       {pendingBook && (
         <div className="mt-4 rounded-lg border border-line bg-surface p-4">
           <p className="text-sm text-ink">
-            Restore {pendingBook.holdings.length} lines, {pendingBook.lots.length} slots, {pendingBook.deposits.length} deposits and{" "}
+            Restore {pendingBook.holdings.length} holdings, {pendingBook.lots.length} slots, {pendingBook.deposits.length} deposits and{" "}
             {pendingBook.dividends.length} dividends from this backup? It replaces everything now in this browser (
-            {book.holdings.length} lines, {book.lots.length} slots, {book.deposits.length} deposits,{" "}
+            {book.holdings.length} holdings, {book.lots.length} slots, {book.deposits.length} deposits,{" "}
             {book.dividends.length} dividends). This can't be undone, so export a backup first if you want to keep the current portfolio.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -88,7 +88,7 @@ export function DataPanel({ onboarding = false }: { onboarding?: boolean }) {
       {pending && (
         <div className="mt-4 rounded-lg border border-line bg-surface p-4">
           <p className="text-sm text-ink">
-            {pending.holdings.length} lines, {pending.lots.length} slots
+            {pending.holdings.length} holdings, {pending.lots.length} slots
             {pending.bookName ? ` from “${pending.bookName}”` : ""}. Replacing clears securities and dividends. Deposits and pensions stay.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">

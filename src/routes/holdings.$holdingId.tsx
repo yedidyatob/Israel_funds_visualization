@@ -39,7 +39,7 @@ function HoldingPage() {
   if (!holding) {
     return (
       <div>
-        <p>That line isn’t in the book.</p>
+        <p>That holding isn’t in the portfolio.</p>
         <Link to="/holdings" className="text-primary">
           Back to holdings
         </Link>
@@ -237,7 +237,7 @@ function HoldingPage() {
           }
         }}
       >
-        Delete line
+        Delete holding
       </Button>
     </div>
   );

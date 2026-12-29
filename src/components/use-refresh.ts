@@ -11,7 +11,7 @@ async function refreshTargets(targets: Holding[], announce: boolean) {
     // Nothing to fetch. Only explain it when the book already holds something
     // else (deposits, pensions); a brand-new empty book shows the onboarding card.
     if (announce && useBook.getState().holdings.length > 0) {
-      setNotice("Add a line, then refresh its close.");
+      setNotice("Add a holding, then refresh its close.");
     }
     return;
   }

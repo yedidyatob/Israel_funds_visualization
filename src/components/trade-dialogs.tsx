@@ -73,7 +73,7 @@ export function BuyDialog({
     }
     const cleanSymbol = symbol.trim();
     if (!cleanSymbol) {
-      setError("A symbol is required for a new line.");
+      setError("A symbol is required for a new holding.");
       return;
     }
     const listing = inferListing(cleanSymbol, currency);
@@ -98,9 +98,9 @@ export function BuyDialog({
   return (
     <Sheet open={open} onOpenChange={(next) => !next && onClose()} title="Buy a slot" description="Each purchase stays its own slot, with its own cost.">
       <form className="flex flex-col gap-3" onSubmit={submit}>
-        <Field label="Line">
+        <Field label="Holding">
           <SelectInput value={existing} onChange={(event) => setExisting(event.target.value)}>
-            <option value="">New line</option>
+            <option value="">New holding</option>
             {holdings.map((holding) => (
               <option key={holding.id} value={holding.id}>
                 {holding.symbol}
@@ -375,7 +375,7 @@ export function DividendDialog({
   function submit(event: React.FormEvent) {
     event.preventDefault();
     if (!holding) {
-      setError("Choose a line.");
+      setError("Choose a holding.");
       return;
     }
     const amount = parseNum(perShare);
@@ -407,7 +407,7 @@ export function DividendDialog({
   return (
     <Sheet open={open} onOpenChange={(next) => !next && onClose()} title={existing ? "Edit dividend" : "Dividend"} description="Gross distribution for the shares you held on the ex-date. Totals show the gross amount. Tax withheld is optional and only shown as a memo with the net received.">
       <form className="flex flex-col gap-3" onSubmit={submit}>
-        <Field label="Line">
+        <Field label="Holding">
           <SelectInput
             value={selected}
             onChange={(event) => {

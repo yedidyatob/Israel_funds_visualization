@@ -191,7 +191,7 @@ function CurrencyTotals({ rows }: { rows: Array<{ currency: Currency; amount: nu
           {formatSignedMoney(amount, currency, 2)}
         </span>
       ))}
-      in the line’s own currency
+      in each holding’s own currency
     </p>
   );
 }
