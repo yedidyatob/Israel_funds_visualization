@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { BookOpen, Coins, Landmark, Layers, MessageSquare, Plus, RefreshCw } from "lucide-react";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { BenefitDialog, DepositDialog, SnapshotDialog } from "@/components/savings-dialogs";
+import { BalanceDialog, BenefitDialog, DepositDialog } from "@/components/savings-dialogs";
 import { BuyDialog, DividendDialog, LotDialog, SellDialog } from "@/components/trade-dialogs";
 import { useRefreshQuotes } from "@/components/use-refresh";
 import { useBook } from "@/lib/portfolio/store";
@@ -16,7 +16,7 @@ export type DialogState =
   | { name: "dividend"; holdingId?: string; dividendId?: string }
   | { name: "deposit"; depositId?: string }
   | { name: "benefit"; kind: BenefitKind; accountId?: string }
-  | { name: "snapshot"; accountId: string };
+  | { name: "balance"; accountId: string };
 
 type UiValue = {
   open: (dialog: DialogState) => void;
@@ -155,9 +155,9 @@ export function Shell({ children }: { children: ReactNode }) {
           accountId={dialog?.name === "benefit" ? dialog.accountId : undefined}
           onClose={ui.close}
         />
-        <SnapshotDialog
-          open={dialog?.name === "snapshot"}
-          accountId={dialog?.name === "snapshot" ? dialog.accountId : undefined}
+        <BalanceDialog
+          open={dialog?.name === "balance"}
+          accountId={dialog?.name === "balance" ? dialog.accountId : undefined}
           onClose={ui.close}
         />
       </div>

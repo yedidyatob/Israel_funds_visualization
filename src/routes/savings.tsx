@@ -18,7 +18,6 @@ function SavingsPage() {
   const removeDeposit = useBook((state) => state.removeDeposit);
   const updateDeposit = useBook((state) => state.updateDeposit);
   const removeBenefit = useBook((state) => state.removeBenefit);
-  const removeSnapshot = useBook((state) => state.removeSnapshot);
   const today = todayISO();
   const openDeposits = book.deposits.filter((row) => !row.closedOn);
   const closedDeposits = book.deposits.filter((row) => row.closedOn);
@@ -96,11 +95,10 @@ function SavingsPage() {
         accounts={pensions}
         onAdd={() => ui.open({ name: "benefit", kind: "pension" })}
         onEdit={(id) => ui.open({ name: "benefit", kind: "pension", accountId: id })}
-        onStatement={(id) => ui.open({ name: "snapshot", accountId: id })}
+        onStatement={(id) => ui.open({ name: "balance", accountId: id })}
         onRemove={(id) => {
           if (window.confirm("Remove this pension?")) removeBenefit(id);
         }}
-        onRemoveSnapshot={removeSnapshot}
       />
       <BenefitSection
         title="Keren Hishtalmut"
@@ -108,11 +106,10 @@ function SavingsPage() {
         accounts={studies}
         onAdd={() => ui.open({ name: "benefit", kind: "hishtalmut" })}
         onEdit={(id) => ui.open({ name: "benefit", kind: "hishtalmut", accountId: id })}
-        onStatement={(id) => ui.open({ name: "snapshot", accountId: id })}
+        onStatement={(id) => ui.open({ name: "balance", accountId: id })}
         onRemove={(id) => {
           if (window.confirm("Remove this keren hishtalmut?")) removeBenefit(id);
         }}
-        onRemoveSnapshot={removeSnapshot}
       />
     </div>
   );
@@ -215,7 +212,6 @@ function BenefitSection({
   onEdit,
   onStatement,
   onRemove,
-  onRemoveSnapshot,
 }: {
   title: string;
   hebrew: string;
@@ -224,7 +220,6 @@ function BenefitSection({
   onEdit: (id: string) => void;
   onStatement: (id: string) => void;
   onRemove: (id: string) => void;
-  onRemoveSnapshot: (accountId: string, snapshotId: string) => void;
 }) {
   return (
     <section className="mt-8">
@@ -268,26 +263,9 @@ function BenefitSection({
                 ? ` · ${formatMoney(account.monthlyContribution, account.currency)} / month`
                 : ""}
             </p>
-            {account.sourceNote && <p className="mt-1 text-sm text-muted">{account.sourceNote}</p>}
-            {account.snapshots.length > 0 && (
-              <ul className="mt-2 text-sm text-muted">
-                {account.snapshots.map((snapshot) => (
-                  <li key={snapshot.id} className="flex items-baseline justify-between gap-3 py-1">
-                    <span>
-                      {formatDate(snapshot.date)} · {formatMoney(snapshot.balance, account.currency)}
-                      {snapshot.contribution ? ` · in ${formatMoney(snapshot.contribution, account.currency)}` : ""}
-                      {snapshot.note ? ` · ${snapshot.note}` : ""}
-                    </span>
-                    <button type="button" className="text-loss" onClick={() => onRemoveSnapshot(account.id, snapshot.id)}>
-                      Remove
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
             <div className="mt-2 flex flex-wrap gap-2">
               <Button variant="surface" className="px-3" onClick={() => onStatement(account.id)}>
-                Record statement
+                Update balance
               </Button>
               <Button variant="ghost" className="px-3" onClick={() => onEdit(account.id)}>
                 Edit

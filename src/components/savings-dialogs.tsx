@@ -241,7 +241,6 @@ export function BenefitDialog({
   const [feeBalance, setFeeBalance] = useState("");
   const [monthly, setMonthly] = useState("");
   const [availableOn, setAvailableOn] = useState("");
-  const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const title = (existing?.kind ?? kind) === "pension" ? "Pension" : "Keren Hishtalmut";
   const isStudy = (existing?.kind ?? kind) === "hishtalmut";
@@ -257,7 +256,6 @@ export function BenefitDialog({
     setFeeBalance(existing?.mgmtFeeBalance != null ? String(existing.mgmtFeeBalance) : "");
     setMonthly(existing?.monthlyContribution != null ? String(existing.monthlyContribution) : "");
     setAvailableOn(existing?.availableOn ?? "");
-    setNote(existing?.sourceNote ?? "");
     setError(null);
   }, [open, existing]);
 
@@ -280,11 +278,9 @@ export function BenefitDialog({
       mgmtFeeDeposit: parseNum(feeDeposit),
       mgmtFeeBalance: parseNum(feeBalance),
       monthlyContribution: parseNum(monthly),
-      sourceNote: note.trim(),
+      sourceNote: existing?.sourceNote ?? "",
       availableOn: isStudy && availableOn ? availableOn : null,
-      snapshots: existing?.snapshots ?? [
-        { id: crypto.randomUUID(), date: asOf, balance: amount, contribution: 0, note: "Opening balance" },
-      ],
+      snapshots: existing?.snapshots ?? [],
     };
     if (existing) updateBenefit(existing.id, account);
     else addBenefit(account);
@@ -334,9 +330,6 @@ export function BenefitDialog({
             <TextInput type="date" value={availableOn} onChange={(event) => setAvailableOn(event.target.value)} />
           </Field>
         )}
-        <Field label="Where this figure came from">
-          <TextInput value={note} onChange={(event) => setNote(event.target.value)} placeholder="Q3 report" />
-        </Field>
         {error && <p className="text-sm text-loss">{error}</p>}
         <Button type="submit">Save {title.toLowerCase()}</Button>
       </form>
@@ -344,7 +337,7 @@ export function BenefitDialog({
   );
 }
 
-export function SnapshotDialog({
+export function BalanceDialog({
   open,
   accountId,
   onClose,
@@ -353,19 +346,15 @@ export function SnapshotDialog({
   accountId?: string;
   onClose: () => void;
 }) {
-  const addSnapshot = useBook((state) => state.addSnapshot);
+  const updateBenefit = useBook((state) => state.updateBenefit);
   const [date, setDate] = useState(todayISO());
   const [balance, setBalance] = useState("");
-  const [contribution, setContribution] = useState("");
-  const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
     setDate(todayISO());
     setBalance("");
-    setContribution("");
-    setNote("");
     setError(null);
   }, [open, accountId]);
 
@@ -377,33 +366,28 @@ export function SnapshotDialog({
       setError("Enter the balance from the statement.");
       return;
     }
-    addSnapshot(accountId, {
-      id: crypto.randomUUID(),
-      date,
-      balance: amount,
-      contribution: parseNum(contribution) ?? 0,
-      note: note.trim(),
-    });
+    updateBenefit(accountId, { balance: amount, asOf: date });
     onClose();
   }
 
   return (
-    <Sheet open={open} onOpenChange={(next) => !next && onClose()} title="Record a statement" description="Each quarter's balance becomes the new current figure and stays in the history.">
+    <Sheet
+      open={open}
+      onOpenChange={(next) => !next && onClose()}
+      title="Update balance"
+      description="The new balance replaces the current figure."
+    >
       <form className="flex flex-col gap-3" onSubmit={submit}>
-        <Field label="Statement date">
-          <TextInput type="date" value={date} onChange={(event) => setDate(event.target.value)} />
-        </Field>
-        <Field label="Balance">
-          <TextInput inputMode="decimal" value={balance} onChange={(event) => setBalance(event.target.value)} />
-        </Field>
-        <Field label="Deposited this period">
-          <TextInput inputMode="decimal" value={contribution} onChange={(event) => setContribution(event.target.value)} placeholder="0" />
-        </Field>
-        <Field label="Note">
-          <TextInput value={note} onChange={(event) => setNote(event.target.value)} placeholder="Q3 דוח" />
-        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Balance (ILS)">
+            <TextInput inputMode="decimal" value={balance} onChange={(event) => setBalance(event.target.value)} />
+          </Field>
+          <Field label="Statement date">
+            <TextInput type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+          </Field>
+        </div>
         {error && <p className="text-sm text-loss">{error}</p>}
-        <Button type="submit">Save statement</Button>
+        <Button type="submit">Save balance</Button>
       </form>
     </Sheet>
   );
