@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useUi } from "@/components/shell";
-import { Button, Field, TextInput } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import { foreignGainsUseSpot, fxFromSettings } from "@/lib/portfolio/fx";
 import { useBook } from "@/lib/portfolio/store";
@@ -18,7 +18,6 @@ export function DataPanel({ onboarding = false }: { onboarding?: boolean }) {
   const ui = useUi();
   const book = useBook();
   const settings = useBook((state) => state.settings);
-  const updateSettings = useBook((state) => state.updateSettings);
   const replaceSecurities = useBook((state) => state.replaceSecurities);
   const mergeSecurities = useBook((state) => state.mergeSecurities);
   const replaceBook = useBook((state) => state.replaceBook);
@@ -194,13 +193,6 @@ export function DataPanel({ onboarding = false }: { onboarding?: boolean }) {
           <dd className="text-xs text-muted">shekels, representative rate</dd>
         </div>
       </dl>
-      <Field label="Book name">
-        <TextInput
-          className="mt-3"
-          value={settings.bookName}
-          onChange={(event) => updateSettings({ bookName: event.target.value })}
-        />
-      </Field>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button
           variant="surface"

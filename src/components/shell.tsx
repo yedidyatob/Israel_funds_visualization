@@ -32,7 +32,7 @@ export function useUi() {
 }
 
 const NAV = [
-  { to: "/", label: "Book", icon: BookOpen },
+  { to: "/", label: "Overview", icon: BookOpen },
   { to: "/holdings", label: "Holdings", icon: Layers },
   { to: "/income", label: "Income", icon: Coins },
   { to: "/savings", label: "Savings", icon: Landmark },
@@ -125,7 +125,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </header>
         <main className="mx-auto w-full max-w-3xl px-4 pt-5 pb-28 md:pb-16">
           <p className="mb-4 text-sm text-muted">
-            {settings.bookName} · valued at the last close
+            Valued at the last close
             {notice ? ` · ${notice}` : ""}
           </p>
           {children}
